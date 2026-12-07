@@ -149,7 +149,7 @@ window.QZ = (() => {
         <input type="password" placeholder="운영단 비밀번호" required autofocus>
         <p class="gate-err"></p>
         <button class="btn gold">들어가기</button>
-        <a href="qr.html" class="gate-back">← 참가자 QR 화면으로</a></form>`;
+        <a href="./" class="gate-back">← 처음 화면으로</a></form>`;
       document.body.appendChild(box);
       const f = box.querySelector("form"), inp = f.querySelector("input");
       setTimeout(() => inp.focus(), 50);
