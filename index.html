@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@500;700&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="qz.css?v=7">
+<link rel="stylesheet" href="qz.css?v=8">
 <style>
   /* ===================== 공통 ===================== */
   body { min-height: 100dvh; display: flex; flex-direction: column; }
@@ -16,7 +16,6 @@
     background: rgba(7,13,22,.75); border-bottom: 1px solid rgba(228,204,150,.2); backdrop-filter: blur(6px); position: sticky; top: 0; z-index: 5; }
   .bar .me { display: flex; align-items: center; gap: 6px; font-weight: 700; flex: 1; min-width: 0; }
   .bar .me span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .bar .me .crest { color: var(--hc, var(--gold)); font-size: 20px; flex: none; }
   .bar .pts { font-family: var(--serif); color: var(--gold); font-weight: 700; }
   .bar .qn { font-size: 13px; color: var(--muted); }
   .net { width: 8px; height: 8px; border-radius: 50%; background: #c33; flex: none; }
@@ -33,10 +32,6 @@
   .join input { width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid rgba(228,204,150,.45); background: rgba(243,230,196,.08); font-size: 18px; outline: none; }
   .join input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(228,204,150,.2); }
   .join input.pin { font-family: var(--serif); letter-spacing: .3em; text-align: center; font-size: 26px; }
-  .houses { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  .houses button { border: 2px solid transparent; border-radius: 12px; padding: 10px 4px 8px; background: color-mix(in srgb, var(--hc) 30%, #0b111b); font-size: 12px; display: grid; gap: 4px; justify-items: center; }
-  .houses button .crest { font-size: 30px; color: color-mix(in srgb, var(--hc) 70%, #fff); }
-  .houses button[aria-pressed="true"] { border-color: var(--gold); background: color-mix(in srgb, var(--hc) 70%, #000); box-shadow: 0 0 16px color-mix(in srgb, var(--hc) 60%, transparent); }
   .join .btn { padding: 16px; font-size: 18px; }
   .err { color: #ff9b8f; font-size: 14px; min-height: 1em; text-align: center; }
   .staff-link { justify-self: center; background: none; border: 0; color: var(--muted); font-size: 13px; padding: 6px 10px; opacity: .75; }
@@ -128,11 +123,10 @@
 <section id="screen"></section>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="crests.js?v=1"></script>
 <script src="sample.js?v=6"></script>
-<script src="qz-common.js?v=7"></script>
+<script src="qz-common.js?v=8"></script>
 <script>
-const { $, esc, icon, crest, hatSVG, HOUSES, LINES, pick, rid } = QZ;
+const { $, esc, icon, hatSVG, LINES, pick, rid } = QZ;
 document.getElementById("candles").innerHTML = Array.from({ length: 8 }, (_, i) =>
   `<i style="left:${6 + i * 12 + Math.random() * 4}%;top:${3 + Math.random() * 12}%;animation-delay:${-Math.random() * 6}s"></i>`).join("");
 
@@ -172,7 +166,7 @@ function onMsg(m) {
   if (m.t !== "s" || m.pin !== pin) return;
   S = m;
   if (me && m.ban && m.ban.includes(me.pid)) { localStorage.removeItem(meKey()); sessionStorage.removeItem(meKey()); me = null; shown = ""; return render("모자가 이름을 다시 지어달래요. 다시 입학해 주세요."); }
-  if (me && !m.ids.includes(me.pid) && Date.now() - lastJoin > 2000) { lastJoin = Date.now(); send({ t: "join", name: me.name, house: me.house }); }
+  if (me && !m.ids.includes(me.pid) && Date.now() - lastJoin > 2000) { lastJoin = Date.now(); send({ t: "join", name: me.name }); }
   if (m.left != null) { const d = performance.now() + m.left; if (Math.abs(d - deadline) > 400) deadline = d; }
   if (m.q && m.q.img && !imgs[m.qi] && Date.now() - lastNeed > 2500) { lastNeed = Date.now(); send({ t: "need", qi: m.qi }); }
   // 답이 전달 안 됐으면 다시 보냄
@@ -185,9 +179,7 @@ function onMsg(m) {
 // ---------- 화면 ----------
 function header() {
   if (me) {
-    const h = null; // 팀 표시 안 함
-    $("#meBox").innerHTML = `${h ? `<span style="--hc:${h.color};display:contents">${crest(me.house)}</span>` : "🪄"}<span>${esc(me.name)}</span>`;
-    if (h) $("#meBox").style.setProperty("--hc", h.color);
+    $("#meBox").innerHTML = `🪄<span>${esc(me.name)}</span>`;
   }
   const sc = S && me && S.sc && S.sc[me.pid];
   $("#pts").textContent = sc ? sc[0].toLocaleString() + "점" : "";
@@ -271,7 +263,7 @@ function revealScreen() {
     <div class="side-result">${card}</div></div>`;
 }
 function topList() {
-  return `<div class="toplist">${(S.top || []).map((t, i) => `<div class="${t[0] === me.name ? "mine" : ""}"><b>${i + 1}</b>${t[2] ? `<span style="color:${HOUSES[t[2]].color}">${crest(t[2])}</span>` : ""}<span>${esc(t[0])}</span><span>${t[1].toLocaleString()}</span></div>`).join("")}</div>`;
+  return `<div class="toplist">${(S.top || []).map((t, i) => `<div class="${t[0] === me.name ? "mine" : ""}"><b>${i + 1}</b><span>${esc(t[0])}</span><span>${t[1].toLocaleString()}</span></div>`).join("")}</div>`;
 }
 function boardScreen() {
   const sc = S.sc && S.sc[me.pid];
@@ -301,7 +293,6 @@ function joinScreen(err) {
       <button type="button" class="staff-link" id="staffBtn">🔒 운영단</button>
     </form></div>`;
   $("#staffBtn").onclick = staffMenu;
-  const house = ""; // 팀(기숙사) 나누지 않음
   $("#joinForm").onsubmit = (e) => {
     e.preventDefault();
     const p = $("#fPin").value.replace(/\D/g, ""), name = $("#fName").value.trim();
@@ -309,11 +300,11 @@ function joinScreen(err) {
     if (!name) return ($("#err").textContent = "이름을 적어 주세요.");
     const moved = p !== pin && net;
     pin = p; loadMe();
-    me = { pid: (me && me.name === name && me.pid) || rid(8), name, house }; // 다른 이름이면 새 사람
+    me = { pid: (me && me.name === name && me.pid) || rid(8), name }; // 다른 이름이면 새 사람
     saveMe();
     if (moved) return (location.href = "?pin=" + p + (QZ.LOCAL ? "&local" : "")); // 다른 방으로 다시 연결
     shown = ""; lastJoin = Date.now();
-    connect(); send({ t: "join", name, house });
+    connect(); send({ t: "join", name });
     keepAwake(); render();
   };
 }

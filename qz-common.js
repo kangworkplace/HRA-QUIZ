@@ -14,13 +14,7 @@ window.QZ = (() => {
   const params = new URLSearchParams(location.search);
   const LOCAL = params.has("local") || !CFG.supabaseUrl || !CFG.supabaseKey || !window.supabase;
 
-  // ---------- 기숙사 · 보기 4색 ----------
-  const HOUSES = {
-    g: { name: "그리핀도르", color: "#a3262a" },
-    r: { name: "래번클로", color: "#24508f" },
-    h: { name: "후플푸프", color: "#d6a62a" },
-    s: { name: "슬리데린", color: "#23704a" },
-  };
+  // ---------- 보기 4색 ----------
   // 보기 순서: 빨강(번개) · 파랑(별) · 노랑(달) · 초록(마름모)
   const CHOICES = [
     { key: "g", label: "번개", svg: '<path d="M58 4 22 54h22l-8 42 40-56H52z"/>' },
@@ -29,8 +23,6 @@ window.QZ = (() => {
     { key: "s", label: "마름모", svg: '<path d="M50 4 92 50 50 96 8 50z"/>' },
   ];
   const icon = (i) => `<svg class="cicon" viewBox="0 0 100 100" aria-hidden="true">${CHOICES[i].svg}</svg>`;
-  const crest = (k) => window.CREST_PATHS && CREST_PATHS[k]
-    ? `<svg class="crest" viewBox="0 0 512 512" aria-hidden="true"><path d="${CREST_PATHS[k]}"/></svg>` : "";
 
   // ---------- 마법 모자 (직접 그린 SVG) ----------
   function hatSVG() {
@@ -200,8 +192,8 @@ window.QZ = (() => {
     intro: ["흠… 어려운 문제로군…", "머릿속을 들여다보니… 이건 알겠지?", "자, 집중하거라!", "이 문제로 너희의 지혜를 시험하겠다!", "음… 아주 흥미로운 문제야…"],
     right: ["훌륭하다! 래번클로도 감탄하겠군!", "역시! 내 눈은 틀리지 않았어.", "이 정도는 식은 버터맥주지!"],
     wrong: ["저런… 다음엔 맞힐 수 있을 거야.", "흠, 머릿속이 좀 복잡했나 보군.", "괜찮다, 용기가 더 중요하니까!"],
-    board: ["순위를 보자꾸나…", "모래시계가 기울고 있군!", "아직 승부는 끝나지 않았다!"],
+    board: ["순위를 보자꾸나…", "누가 앞서 나가고 있을까?", "아직 승부는 끝나지 않았다!"],
   };
 
-  return { gate, CFG, LOCAL, HOUSES, CHOICES, icon, crest, hatSVG, net, loadQuiz, saveQuiz, makeImages, kvGet, kvSet, $, esc, rid, pick, beep, chime, x2Splash, LINES, params };
+  return { gate, CFG, LOCAL, CHOICES, icon, hatSVG, net, loadQuiz, saveQuiz, makeImages, kvGet, kvSet, $, esc, rid, pick, beep, chime, x2Splash, LINES, params };
 })();

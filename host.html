@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@500;700&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="qz.css?v=7">
+<link rel="stylesheet" href="qz.css?v=8">
 <style>
   body { display: grid; grid-template-rows: auto 1fr auto; height: 100vh; overflow: hidden; }
   .top { display: flex; align-items: center; gap: 18px; padding: 12px 28px; background: linear-gradient(rgba(7,13,22,.9), rgba(7,13,22,.4)); }
@@ -39,7 +39,6 @@
   .roster { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; max-height: 32vh; overflow: auto; align-content: flex-start; }
   .tag { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; background: rgba(243,230,196,.12); border: 1px solid rgba(228,204,150,.35);
     font-weight: 700; animation: pop .4s cubic-bezier(.2,1.6,.5,1); }
-  .tag[data-h] { background: color-mix(in srgb, var(--hc) 55%, #000); border-color: color-mix(in srgb, var(--hc) 80%, #fff); }
   .tag:hover { text-decoration: line-through; cursor: pointer; }
   @keyframes pop { from { transform: scale(.3); opacity: 0; } }
 
@@ -91,20 +90,10 @@
     animation: slide .5s both; }
   .row .no { font-family: var(--serif); color: var(--gold); font-size: 30px; text-align: center; }
   .row .nm { display: flex; align-items: center; gap: 10px; }
-  .row .nm .crest { color: var(--hc, var(--gold)); }
   .row .pt { font-family: var(--serif); }
   .row .mv { font-size: 16px; color: #8fd18f; min-width: 50px; text-align: right; }
   .row:nth-child(1) { background: linear-gradient(90deg, rgba(228,204,150,.45), rgba(228,204,150,.1)); border-color: var(--gold); }
   @keyframes slide { from { transform: translateX(-60px); opacity: 0; } }
-  .houses { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; align-items: end; height: 56vh; }
-  .hg { display: flex; flex-direction: column; align-items: center; gap: 8px; height: 100%; justify-content: flex-end; }
-  .hg .tube { position: relative; width: 70%; flex: 1; border: 3px solid var(--gold-deep); border-radius: 40px 40px 14px 14px; background: rgba(0,0,0,.4); overflow: hidden; }
-  .hg .gems { position: absolute; left: 0; right: 0; bottom: 0; height: 0; transition: height 1.6s cubic-bezier(.3,.8,.3,1);
-    background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.5) 0 2px, transparent 3px) 0 0 / 12px 12px,
-                linear-gradient(color-mix(in srgb, var(--hc) 80%, #fff), var(--hc)); box-shadow: 0 0 20px var(--hc); }
-  .hg .crest { font-size: 44px; color: var(--hc); }
-  .hg b { font-family: var(--serif); font-size: 24px; }
-  .hg small { color: var(--muted); }
 
   /* --- 최종 --- */
   .end { text-align: center; height: 100%; display: grid; grid-template-rows: auto 1fr auto; }
@@ -118,8 +107,6 @@
   .pod.p1 .blk { height: 260px; } .pod.p2 .blk { height: 190px; background: linear-gradient(#e6e6ea, #8c8f99); } .pod.p3 .blk { height: 140px; background: linear-gradient(#e0a878, #8a5530); }
   .pod.p1 { animation-delay: 1.6s; } .pod.p2 { animation-delay: .9s; } .pod.p3 { animation-delay: .2s; }
   @keyframes rise { from { transform: translateY(80px); opacity: 0; } }
-  .cup { margin: 14px auto 6px; font-size: 24px; }
-  .cup b { color: var(--hc); }
 
   @media (max-width: 900px) {
     .lobby, .intro, .board { grid-template-columns: 1fr; }
@@ -149,11 +136,10 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="crests.js?v=1"></script>
 <script src="sample.js?v=6"></script>
-<script src="qz-common.js?v=7"></script>
+<script src="qz-common.js?v=8"></script>
 <script>
-const { $, esc, icon, crest, hatSVG, HOUSES, LINES, pick, beep, chime } = QZ;
+const { $, esc, icon, hatSVG, LINES, pick, beep, chime } = QZ;
 const SAVE = "qz-host-game";
 let quiz, G, net, sound = true, warn = "";
 let lastImgSent = {};
@@ -176,11 +162,10 @@ function onMsg(m) {
   const p = G.players[m.pid];
   if (m.t === "join") {
     const name = String(m.name || "").trim().slice(0, 14) || "이름 없는 마법사";
-    const house = ""; // 팀(기숙사) 나누지 않음
     if (!p) {
-      G.players[m.pid] = { name, house, score: 0, streak: 0, rank: 0, prevRank: 0, last: null, joined: Date.now() };
+      G.players[m.pid] = { name, score: 0, streak: 0, rank: 0, prevRank: 0, last: null, joined: Date.now() };
       if (sound) beep(880, .08, "triangle", .08);
-    } else Object.assign(p, { name, house });
+    } else p.name = name;
     save(); render(true); broadcast();
   } else if (m.t === "ans") {
     if (!p || G.phase !== "question" || m.qi !== G.qi || G.ans[m.pid]) return;
@@ -215,7 +200,7 @@ function stateMsg() {
     m.sc = {};
     for (const [id, p] of Object.entries(G.players)) m.sc[id] = [p.score, p.rank, p.last ? (p.last.ok ? 1 : p.last.ans ? 0 : -1) : -2, p.last ? p.last.gain : 0, p.streak];
   }
-  if (G.phase === "board" || G.phase === "end") { m.top = sorted().slice(0, 5).map((p) => [p.name, p.score, ""]); m.last = isLast(); }
+  if (G.phase === "board" || G.phase === "end") { m.top = sorted().slice(0, 5).map((p) => [p.name, p.score]); m.last = isLast(); }
   return m;
 }
 const broadcast = () => net && net.send(stateMsg());
@@ -299,7 +284,7 @@ function render(soft) {
     if (soft && $("#roster")) { $("#roster").innerHTML = rosterHTML(); return; }
     const url = joinUrl();
     v.innerHTML = `<div class="lobby">
-      <div><div class="bubble">어서 오너라, 젊은 마법사들이여!<br>QR을 찍고 입학하거라. 내가 문제를 내마.</div>
+      <div><div class="bubble">어서 오너라, 마법사들이여!<br>QR을 찍고 입학하거라. 내가 문제를 내마.</div>
         <div class="hat-wrap">${hatSVG()}</div></div>
       <div><h1 class="title-deco">${esc(quiz.title || "마법 모자의 시험")}</h1><p class="sub">HRA 20 · WIZARDS' NIGHT</p>
         <div class="join-card"><div id="qr"></div><div><div class="muted" style="color:#6b5434;font-weight:700">입학 PIN</div><div class="pin">${G.pin}</div>
@@ -333,13 +318,13 @@ function render(soft) {
     v.innerHTML = `<div class="board">
       <div><h2 class="title-deco">${isLast() ? "최종 순위 발표 직전!" : "현재 순위"}</h2><div class="rank">${top.map((p, i) => {
         const mv = p.prevRank && p.prevRank > p.rank ? `▲${p.prevRank - p.rank}` : "";
-        return `<div class="row" style="animation-delay:${(top.length - i) * .12}s;${p.house ? `--hc:${HOUSES[p.house].color}` : ""}">
-          <span class="no">${p.rank}</span><span class="nm">${p.house ? crest(p.house) : ""}${esc(p.name)}</span><span class="pt">${p.score.toLocaleString()}</span><span class="mv">${mv}</span></div>`; }).join("") || '<p class="muted">아직 참가자가 없어요.</p>'}</div></div>
+        return `<div class="row" style="animation-delay:${(top.length - i) * .12}s">
+          <span class="no">${p.rank}</span><span class="nm">${esc(p.name)}</span><span class="pt">${p.score.toLocaleString()}</span><span class="mv">${mv}</span></div>`; }).join("") || '<p class="muted">아직 참가자가 없어요.</p>'}</div></div>
       <div>${hatBox(pick(LINES.board))}</div></div>`;
     talk();
   } else if (G.phase === "end") {
     const s = sorted();
-    const pod = (p, n) => p ? `<div class="pod p${n}"><div class="nm">${p.house ? `<span style="color:${HOUSES[p.house].color}">${crest(p.house)}</span> ` : ""}${esc(p.name)}</div><div class="pt">${p.score.toLocaleString()}점</div><div class="blk">${n}</div></div>` : "";
+    const pod = (p, n) => p ? `<div class="pod p${n}"><div class="nm">${esc(p.name)}</div><div class="pt">${p.score.toLocaleString()}점</div><div class="blk">${n}</div></div>` : "";
     v.innerHTML = `<div class="end"><h1 class="title-deco">최고의 마법사</h1>
       <div class="podium">${pod(s[1], 2)}${pod(s[0], 1)}${pod(s[2], 3)}</div>
       <div><p class="muted">${s.slice(3, 10).map((p) => `${p.rank}. ${esc(p.name)} ${p.score.toLocaleString()}`).join(" · ")}</p></div></div>`;
@@ -347,7 +332,7 @@ function render(soft) {
 }
 function rosterHTML() {
   return ids().map((id) => { const p = G.players[id];
-    return `<span class="tag" data-id="${id}" ${p.house ? `data-h style="--hc:${HOUSES[p.house].color}"` : ""}>${p.house ? crest(p.house) : ""}${esc(p.name)}</span>`; }).join("")
+    return `<span class="tag" data-id="${id}">${esc(p.name)}</span>`; }).join("")
     || '<span class="muted">아직 아무도 입학하지 않았어요…</span>';
 }
 function updateCount() { const el = $("#ansCnt"); if (el) el.textContent = Object.keys(G.ans).length; }
