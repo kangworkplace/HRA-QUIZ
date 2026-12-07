@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@500;700&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="qz.css?v=5">
+<link rel="stylesheet" href="qz.css?v=6">
 <style>
   /* ===================== 공통 ===================== */
   body { min-height: 100dvh; display: flex; flex-direction: column; }
@@ -133,22 +133,32 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="crests.js?v=1"></script>
-<script src="sample.js?v=5"></script>
-<script src="qz-common.js?v=5"></script>
+<script src="sample.js?v=6"></script>
+<script src="qz-common.js?v=6"></script>
 <script>
 const { $, esc, icon, crest, hatSVG, HOUSES, LINES, pick, rid } = QZ;
 document.getElementById("candles").innerHTML = Array.from({ length: 8 }, (_, i) =>
   `<i style="left:${6 + i * 12 + Math.random() * 4}%;top:${3 + Math.random() * 12}%;animation-delay:${-Math.random() * 6}s"></i>`).join("");
 
-let pin = (QZ.params.get("pin") || localStorage.getItem("qz-last-pin") || "").replace(/\D/g, "").slice(0, 4);
+const FRESH = 3 * 3600e3; // 저장된 입학 정보 유지 시간 (지난 게임에 갇히지 않게)
+function lastPin() { try { const v = JSON.parse(localStorage.getItem("qz-last-pin")); return v && v.pin && Date.now() - v.at < FRESH ? v.pin : ""; } catch (e) { return ""; } }
+let pin = String(QZ.params.get("pin") || lastPin()).replace(/\D/g, "").slice(0, 4);
 let me = null, net = null, S = null, shown = "", deadline = 0, tTotal = 1;
 let myAns = null, imgs = {}, lastJoin = 0, lastNeed = 0, connected = false;
 const meKey = () => "qz-me-" + pin;
 const isDesk = () => matchMedia("(min-width: 900px)").matches;
 
 // 이 탭 기억(sessionStorage) 우선, 브라우저가 탭을 닫았다 열어도 이어지도록 localStorage도 함께
-function loadMe() { try { me = JSON.parse(sessionStorage.getItem(meKey()) || localStorage.getItem(meKey())); } catch (e) { me = null; } }
-function saveMe() { const s = JSON.stringify(me); sessionStorage.setItem(meKey(), s); localStorage.setItem(meKey(), s); localStorage.setItem("qz-last-pin", pin); }
+function loadMe() {
+  try { me = JSON.parse(sessionStorage.getItem(meKey()) || localStorage.getItem(meKey())); } catch (e) { me = null; }
+  if (me && !(me.at && Date.now() - me.at < FRESH)) me = null; // 오래된 입학 정보는 버림
+}
+function saveMe() { me.at = Date.now(); const s = JSON.stringify(me); sessionStorage.setItem(meKey(), s); localStorage.setItem(meKey(), s); localStorage.setItem("qz-last-pin", JSON.stringify({ pin, at: me.at })); }
+// 다른 PIN으로 다시 입학 (지난 게임 정보 지우고 입학 화면으로)
+function rejoin() {
+  sessionStorage.removeItem(meKey()); localStorage.removeItem(meKey()); localStorage.removeItem("qz-last-pin"); sessionStorage.removeItem("qz-ans");
+  location.href = location.pathname + (QZ.params.has("local") ? "?local" : "");
+}
 
 // ---------- 연결 ----------
 function connect() {
@@ -191,7 +201,10 @@ function header() {
 function render(err) {
   header();
   if (!me || !pin) { if (shown !== "join") { shown = "join"; joinScreen(err); } return; }
-  if (!S) { key("wait0", () => `<div class="center"><div class="hat-sm">${hatSVG()}</div><p>마법 모자를 찾는 중…</p><p class="muted">진행 화면이 켜져 있는지 확인해 주세요 (PIN ${pin})</p></div>`); return; }
+  if (!S) { key("wait0", () => `<div class="center"><div class="hat-sm">${hatSVG()}</div><p>마법 모자를 찾는 중…</p><p class="muted">진행 화면이 켜져 있는지 확인해 주세요 (PIN ${pin})</p>
+    <button class="btn" id="rejoinBtn" type="button">다른 PIN으로 다시 입학</button><button type="button" class="staff-link" id="staffBtn2">🔒 운영단</button></div>`);
+    if ($("#rejoinBtn")) { $("#rejoinBtn").onclick = rejoin; $("#staffBtn2").onclick = staffMenu; }
+    return; }
   const q = S.q, sc = S.sc && S.sc[me.pid];
   const answered = myAns && myAns.qi === S.qi;
   switch (S.ph) {
