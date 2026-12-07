@@ -90,3 +90,11 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition: none !important; }
 }
+
+/* 점수 2배: 화면 가운데 크게 한 번 */
+.x2splash { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; pointer-events: none;
+  background: radial-gradient(circle, rgba(163,38,42,.55), rgba(7,13,22,.35) 70%); animation: x2bg 2.3s ease forwards; }
+.x2splash b { font-family: var(--kr); font-size: clamp(64px, 16vw, 220px); color: #fff; line-height: 1; white-space: nowrap;
+  text-shadow: 0 0 30px #ffcf6a, 0 0 70px #a3262a, 0 6px 0 #5b1a1e; animation: x2pop 2.3s cubic-bezier(.2,1.5,.4,1) forwards; }
+@keyframes x2pop { 0% { transform: scale(.2); opacity: 0; } 18% { transform: scale(1.1); opacity: 1; } 28%, 78% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.15); opacity: 0; } }
+@keyframes x2bg { 0%, 78% { opacity: 1; } 100% { opacity: 0; } }

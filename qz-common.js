@@ -186,6 +186,15 @@ window.QZ = (() => {
   }
   const chime = (ok = true) => (ok ? [523, 659, 784, 1047] : [392, 311, 233]).forEach((f, i) => setTimeout(() => beep(f, 0.25, "triangle", 0.12), i * 110));
 
+  // "점수 2배" 크게 한 번 (문제 시작할 때)
+  function x2Splash() {
+    const d = document.createElement("div");
+    d.className = "x2splash";
+    d.innerHTML = "<b>점수 2배!</b>";
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 2300);
+  }
+
   // 마법 모자 대사
   const LINES = {
     intro: ["흠… 어려운 문제로군…", "머릿속을 들여다보니… 이건 알겠지?", "자, 집중하거라!", "이 문제로 너희의 지혜를 시험하겠다!", "음… 아주 흥미로운 문제야…"],
@@ -194,5 +203,5 @@ window.QZ = (() => {
     board: ["순위를 보자꾸나…", "모래시계가 기울고 있군!", "아직 승부는 끝나지 않았다!"],
   };
 
-  return { gate, CFG, LOCAL, HOUSES, CHOICES, icon, crest, hatSVG, net, loadQuiz, saveQuiz, makeImages, kvGet, kvSet, $, esc, rid, pick, beep, chime, LINES, params };
+  return { gate, CFG, LOCAL, HOUSES, CHOICES, icon, crest, hatSVG, net, loadQuiz, saveQuiz, makeImages, kvGet, kvSet, $, esc, rid, pick, beep, chime, x2Splash, LINES, params };
 })();

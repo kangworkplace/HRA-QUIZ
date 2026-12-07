@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@500;700&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="qz.css?v=6">
+<link rel="stylesheet" href="qz.css?v=7">
 <style>
   /* ===================== 공통 ===================== */
   body { min-height: 100dvh; display: flex; flex-direction: column; }
@@ -51,9 +51,7 @@
     box-shadow: 0 5px 0 color-mix(in srgb, var(--c) 50%, #000); text-shadow: 0 1px 3px rgba(0,0,0,.5); transition: transform .08s; }
   .ans:active { transform: translateY(3px); box-shadow: 0 2px 0 color-mix(in srgb, var(--c) 50%, #000); }
   .ans .k { display: none; }
-  .tbar { height: 8px; border-radius: 4px; background: rgba(255,255,255,.12); overflow: hidden; }
-  .tbar i { display: block; height: 100%; background: var(--gold); transform-origin: left; }
-  .tbar.low i { background: #e0533e; }
+  .x2tag { justify-self: center; display: block; width: max-content; margin: 0 auto 6px; padding: 4px 14px; border-radius: 999px; background: var(--g); color: #fff; font-size: 15px; font-weight: 700; }
 
   /* 결과 */
   .result { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; border-radius: 20px; padding: 24px; }
@@ -71,8 +69,6 @@
   .toplist b { font-family: var(--serif); color: var(--gold); width: 22px; }
   .toplist span:last-child { margin-left: auto; font-family: var(--serif); }
   .sent .chosen { width: 100%; max-width: 360px; justify-content: center; font-size: 22px; padding: 22px; pointer-events: none; }
-  .owl { font-size: 54px; animation: fly 1.4s ease-in-out infinite; }
-  @keyframes fly { 50% { transform: translate(10px, -10px) rotate(6deg); } }
 
   /* ===================== 휴대폰 ===================== */
   @media (max-width: 899px) {
@@ -134,7 +130,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="crests.js?v=1"></script>
 <script src="sample.js?v=6"></script>
-<script src="qz-common.js?v=6"></script>
+<script src="qz-common.js?v=7"></script>
 <script>
 const { $, esc, icon, crest, hatSVG, HOUSES, LINES, pick, rid } = QZ;
 document.getElementById("candles").innerHTML = Array.from({ length: 8 }, (_, i) =>
@@ -144,7 +140,7 @@ const FRESH = 3 * 3600e3; // 저장된 입학 정보 유지 시간 (지난 게�
 function lastPin() { try { const v = JSON.parse(localStorage.getItem("qz-last-pin")); return v && v.pin && Date.now() - v.at < FRESH ? v.pin : ""; } catch (e) { return ""; } }
 let pin = String(QZ.params.get("pin") || lastPin()).replace(/\D/g, "").slice(0, 4);
 let me = null, net = null, S = null, shown = "", deadline = 0, tTotal = 1;
-let myAns = null, imgs = {}, lastJoin = 0, lastNeed = 0, connected = false;
+let x2Shown = -1, myAns = null, imgs = {}, lastJoin = 0, lastNeed = 0, connected = false;
 const meKey = () => "qz-me-" + pin;
 const isDesk = () => matchMedia("(min-width: 900px)").matches;
 
@@ -189,7 +185,7 @@ function onMsg(m) {
 // ---------- 화면 ----------
 function header() {
   if (me) {
-    const h = HOUSES[me.house];
+    const h = null; // 팀 표시 안 함
     $("#meBox").innerHTML = `${h ? `<span style="--hc:${h.color};display:contents">${crest(me.house)}</span>` : "🪄"}<span>${esc(me.name)}</span>`;
     if (h) $("#meBox").style.setProperty("--hc", h.color);
   }
@@ -218,8 +214,9 @@ function render(err) {
         <div class="bubble top">${esc(q.text)}</div><div class="hat-sm">${hatSVG()}</div><p class="muted">곧 보기가 나타나요…</p></div>`);
       break;
     case "question":
-      if (answered) key("sent" + S.qi, sentScreen, () => { const a = $("#ack"); if (a && S.ans.includes(me.pid)) a.textContent = "✔ 모자에게 전달 완료! 다른 마법사들을 기다리는 중…"; });
+      if (answered) key("sent" + S.qi, sentScreen, () => { const a = $("#ack"); if (a && S.ans.includes(me.pid)) a.textContent = "✔ 전달 완료! 정답 공개를 기다려 주세요."; });
       else key("q" + S.qi, questionScreen);
+      if (q.pts === 2 && x2Shown !== S.qi) { x2Shown = S.qi; QZ.x2Splash(); }
       break;
     case "reveal":
       key("rv" + S.qi, revealScreen);
@@ -244,18 +241,17 @@ function qImg(qi, cls = "") {
 function questionScreen() {
   const q = S.q;
   return `<div class="qscreen">
-    <div class="qleft desk-only"><div class="say talking"><div>${hatSVG()}</div><div class="bubble">${esc(q.text)}</div></div>${qImg(S.qi)}</div>
-    <div class="qhead mob-only">${esc(q.text)}${qImg(S.qi)}</div>
+    <div class="qleft desk-only">${q.pts === 2 ? '<div class="x2tag">점수 2배</div>' : ""}<div class="say talking"><div>${hatSVG()}</div><div class="bubble">${esc(q.text)}</div></div>${qImg(S.qi)}</div>
+    <div class="qhead mob-only">${q.pts === 2 ? '<div class="x2tag">점수 2배</div>' : ""}${esc(q.text)}${qImg(S.qi)}</div>
     <div class="qright">
-      <div class="tbar" id="tbar"><i></i></div>
       <div class="grid n${q.ch.length}">${q.ch.map((c, i) => `<button class="ans c${i}" data-c="${i}">${icon(i)}<span>${esc(c)}</span><span class="k">${i + 1}</span></button>`).join("")}</div>
     </div></div>`;
 }
 function sentScreen() {
   const q = S.q, c = myAns.c;
-  return `<div class="center sent"><div class="owl">🦉</div><h2 style="margin:0">답을 보냈어요</h2>
+  return `<div class="center sent"><h2 style="margin:0">답을 보냈어요</h2>
     <button class="ans chosen c${c}">${icon(c)}<span>${esc(q.ch[c])}</span></button>
-    <p class="muted" id="ack">부엉이가 답을 전하는 중…</p><div class="tbar" id="tbar" style="width:100%;max-width:360px"><i></i></div></div>`;
+    <p class="muted" id="ack">전달하는 중…</p></div>`;
 }
 function revealScreen() {
   const q = S.q, sc = S.sc && S.sc[me.pid], c = S.rv.c;
@@ -264,8 +260,8 @@ function revealScreen() {
   const cls = survey ? "none" : st === 1 ? "ok" : st === 0 ? "no" : "none";
   if (navigator.vibrate) navigator.vibrate(st === 1 ? [60, 40, 60] : 200);
   const card = `<div class="result ${cls}">
-    <div class="big">${survey ? "📜" : st === 1 ? "✨" : st === 0 ? "💥" : "⌛"}</div>
-    <h2>${survey ? "답해줘서 고맙다!" : st === 1 ? "정답!" : st === 0 ? "땡!" : "시간 초과"}</h2>
+    <div class="big">${survey ? "📜" : st === 1 ? "✨" : st === 0 ? "💥" : "🤫"}</div>
+    <h2>${survey ? "답해줘서 고맙다!" : st === 1 ? "정답!" : st === 0 ? "땡!" : "이번엔 답을 안 했어요"}</h2>
     ${survey ? "" : st === 1 ? `<div class="gain">+${gain.toLocaleString()}</div>${streak >= 2 ? `<div class="pill">🔥 ${streak}연속 정답</div>` : ""}` : `<p>정답은 <b>“${esc(q.ch[c])}”</b></p>`}
     <p class="muted">${esc(pick(st === 1 ? LINES.right : LINES.wrong))}</p>
     ${sc ? `<div class="pill">현재 ${sc[1]}위 · ${sc[0].toLocaleString()}점</div>` : ""}</div>`;
@@ -293,7 +289,6 @@ function endScreen() {
 }
 
 function joinScreen(err) {
-  const h = (me && me.house) || "";
   $("#screen").innerHTML = `<div class="join-wrap center">
     <div class="desk-only talking"><div class="bubble top" style="font-size:22px;max-width:380px;margin:0 auto 6px">흠… 너의 이름은 무엇이냐?</div><div class="hat-sm" style="margin:auto">${hatSVG()}</div></div>
     <form class="join" id="joinForm" autocomplete="off">
@@ -301,18 +296,12 @@ function joinScreen(err) {
       <h1 class="title-deco">마법 모자의 시험</h1>
       <label>입학 PIN<input class="pin" id="fPin" inputmode="numeric" maxlength="4" placeholder="0000" value="${esc(pin)}" required></label>
       <label>이름<input id="fName" maxlength="14" placeholder="예: 홍길동" required></label>
-      <label>기숙사 <span class="muted" style="font-size:12px">(배정받은 곳을 골라주세요. 몰라도 괜찮아요)</span>
-        <div class="houses">${Object.entries(HOUSES).map(([k, v]) => `<button type="button" data-h="${k}" aria-pressed="${k === h}" style="--hc:${v.color}">${crest(k)}${v.name}</button>`).join("")}</div></label>
       <p class="err" id="err">${esc(err || "")}</p>
       <button class="btn gold">입학하기</button>
       <button type="button" class="staff-link" id="staffBtn">🔒 운영단</button>
     </form></div>`;
   $("#staffBtn").onclick = staffMenu;
-  let house = h;
-  $("#screen").querySelectorAll(".houses button").forEach((b) => (b.onclick = () => {
-    house = house === b.dataset.h ? "" : b.dataset.h;
-    $("#screen").querySelectorAll(".houses button").forEach((x) => x.setAttribute("aria-pressed", x.dataset.h === house));
-  }));
+  const house = ""; // 팀(기숙사) 나누지 않음
   $("#joinForm").onsubmit = (e) => {
     e.preventDefault();
     const p = $("#fPin").value.replace(/\D/g, ""), name = $("#fName").value.trim();
@@ -358,15 +347,6 @@ function answer(c) {
 $("#screen").addEventListener("click", (e) => { const b = e.target.closest("button.ans[data-c]"); if (b) answer(+b.dataset.c); });
 document.addEventListener("keydown", (e) => { if (e.target.closest("input")) return; const n = +e.key; if (n >= 1 && n <= 4) answer(n - 1); });
 addEventListener("resize", () => { if (S && ["rv", "bd"].some((p) => shown.startsWith(p))) { shown = ""; render(); } });
-
-// 남은 시간 막대
-(function tick() {
-  requestAnimationFrame(tick);
-  const bar = $("#tbar"); if (!bar || !S) return;
-  const left = Math.max(0, deadline - performance.now());
-  bar.firstElementChild.style.transform = `scaleX(${left / tTotal})`;
-  bar.classList.toggle("low", left < 5000);
-})();
 
 // 화면 꺼짐 방지 (지원하는 폰만)
 let lock;

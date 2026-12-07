@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@500;700&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="qz.css?v=6">
+<link rel="stylesheet" href="qz.css?v=7">
 <style>
   body { min-height: 100vh; }
   .top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 24px; background: rgba(7,13,22,.85); border-bottom: 1px solid rgba(228,204,150,.25); position: sticky; top: 0; z-index: 5; }
@@ -77,7 +77,7 @@
 </div>
 
 <script src="sample.js?v=6"></script>
-<script src="qz-common.js?v=6"></script>
+<script src="qz-common.js?v=7"></script>
 <script>
 const { $, esc, icon } = QZ;
 let quiz, cur = 0, saveT;
@@ -118,7 +118,6 @@ function renderForm() {
         ${q.choices.length > 2 ? `<button class="del" data-rm="${i}" title="이 보기 빼기">✕</button>` : "<span></span>"}</div>`).join("")}</div>
       ${q.choices.length < 4 ? '<button class="btn ghost" id="addCh" style="margin-top:10px">+ 보기 추가</button>' : ""}</div>
     <div class="row3">
-      <label>제한 시간<select id="fTime">${[5, 10, 15, 20, 30, 45, 60, 90].map((t) => `<option value="${t}" ${q.time === t ? "selected" : ""}>${t}초</option>`).join("")}</select></label>
       <label>점수<select id="fPts"><option value="1" ${q.points === 1 ? "selected" : ""}>기본</option><option value="2" ${q.points === 2 ? "selected" : ""}>두 배</option><option value="0" ${q.points === 0 ? "selected" : ""}>점수 없음 (설문)</option></select></label>
       <label>마법 모자 한마디 <span class="small">(비우면 무작위)</span><input type="text" id="fHat" value="${esc(q.hat || "")}" placeholder="예: 어릴 적 얼굴이 보이는군…"></label>
     </div>`;
@@ -126,7 +125,6 @@ function renderForm() {
   const f = $("#form");
   $("#fText").oninput = (e) => { q.text = e.target.value; save(); updateItem(); };
   $("#fHat").oninput = (e) => { q.hat = e.target.value; save(); };
-  $("#fTime").onchange = (e) => { q.time = +e.target.value; save(); };
   $("#fPts").onchange = (e) => { q.points = +e.target.value; save(); };
   f.querySelectorAll("[data-ch]").forEach((el) => (el.oninput = () => { q.choices[+el.dataset.ch] = el.value; save(); }));
   f.querySelectorAll("input[name=ans]").forEach((el) => (el.onchange = () => { q.answer = +el.value; save(); }));

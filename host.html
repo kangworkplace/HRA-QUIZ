@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@500;700&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="qz.css?v=6">
+<link rel="stylesheet" href="qz.css?v=7">
 <style>
   body { display: grid; grid-template-rows: auto 1fr auto; height: 100vh; overflow: hidden; }
   .top { display: flex; align-items: center; gap: 18px; padding: 12px 28px; background: linear-gradient(rgba(7,13,22,.9), rgba(7,13,22,.4)); }
@@ -62,13 +62,7 @@
   .media img { max-height: 100%; max-width: 100%; border-radius: 12px; border: 6px solid var(--parch); box-shadow: 0 16px 50px rgba(0,0,0,.6); object-fit: contain; }
   .media > .hat-wrap { height: 100%; width: min(300px, 100%); display: flex; align-items: center; }
   .media > .hat-wrap .hat { max-height: 100%; }
-  .timer { position: relative; width: 150px; height: 150px; justify-self: center; }
-  .timer svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-  .timer circle { fill: none; stroke-width: 10; }
-  .timer .bgc { stroke: rgba(255,255,255,.12); fill: rgba(0,0,0,.4); }
-  .timer .fg { stroke: var(--gold); stroke-linecap: round; transition: stroke .3s; }
-  .timer.low .fg { stroke: #e0533e; }
-  .timer .num { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--serif); font-size: 54px; font-weight: 700; }
+  .x2tag { display: inline-block; padding: 10px 18px; border-radius: 14px; background: var(--g); color: #fff; font-size: 28px; font-weight: 700; box-shadow: 0 0 24px rgba(163,38,42,.7); }
   .stat { text-align: center; }
   .stat b { display: block; font-family: var(--serif); font-size: 60px; line-height: 1; color: #fff; }
   .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
@@ -129,7 +123,7 @@
 
   @media (max-width: 900px) {
     .lobby, .intro, .board { grid-template-columns: 1fr; }
-    .mid { grid-template-columns: 1fr; } .mid .stat, .mid .timer { display: none; }
+    .mid { grid-template-columns: 1fr; } .mid .stat { display: none; }
     body { overflow: auto; height: auto; min-height: 100vh; }
   }
 </style>
@@ -157,12 +151,13 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="crests.js?v=1"></script>
 <script src="sample.js?v=6"></script>
-<script src="qz-common.js?v=6"></script>
+<script src="qz-common.js?v=7"></script>
 <script>
 const { $, esc, icon, crest, hatSVG, HOUSES, LINES, pick, beep, chime } = QZ;
 const SAVE = "qz-host-game";
 let quiz, G, net, sound = true, warn = "";
 let lastImgSent = {};
+const SPEED_MS = 20000; // 빨리 맞힐수록 점수 조금 더 (화면에 시간은 안 보임, 20초 넘으면 최저 점수)
 
 // 촛불
 $("#candles").innerHTML = Array.from({ length: 14 }, (_, i) =>
@@ -181,7 +176,7 @@ function onMsg(m) {
   const p = G.players[m.pid];
   if (m.t === "join") {
     const name = String(m.name || "").trim().slice(0, 14) || "이름 없는 마법사";
-    const house = HOUSES[m.house] ? m.house : "";
+    const house = ""; // 팀(기숙사) 나누지 않음
     if (!p) {
       G.players[m.pid] = { name, house, score: 0, streak: 0, rank: 0, prevRank: 0, last: null, joined: Date.now() };
       if (sound) beep(880, .08, "triangle", .08);
@@ -189,9 +184,9 @@ function onMsg(m) {
     save(); render(true); broadcast();
   } else if (m.t === "ans") {
     if (!p || G.phase !== "question" || m.qi !== G.qi || G.ans[m.pid]) return;
-    const ms = Date.now() - G.startAt, T = Q().time * 1000;
-    if (ms > T + 800 || !(m.c >= 0 && m.c < Q().choices.length)) return;
-    G.ans[m.pid] = { c: m.c, ms: Math.min(ms, T) };
+    const ms = Date.now() - G.startAt;
+    if (!(m.c >= 0 && m.c < Q().choices.length)) return;
+    G.ans[m.pid] = { c: m.c, ms: Math.min(ms, SPEED_MS) };
     save(); updateCount();
     if (Object.keys(G.ans).length >= ids().length) setTimeout(() => G.phase === "question" && reveal(), 700);
     else throttleBroadcast();
@@ -214,13 +209,13 @@ function stateMsg() {
   const m = { t: "s", pin: G.pin, ph: G.phase, qi: G.qi, n: quiz.questions.length, ids: ids(), ban: G.ban, title: quiz.title };
   if (q && ["intro", "question", "reveal"].includes(G.phase)) m.q = { text: q.text, ch: q.choices, time: q.time, pts: q.points ?? 1, img: !!q.thumb };
   if (G.phase === "intro") m.left = Math.max(0, G.introEnd - Date.now());
-  if (G.phase === "question") { m.left = Math.max(0, G.startAt + q.time * 1000 - Date.now()); m.ans = Object.keys(G.ans); }
+  if (G.phase === "question") m.ans = Object.keys(G.ans);
   if (G.phase === "reveal") m.rv = { c: q.answer, cnt: counts() };
   if (G.qi >= 0 && G.scored || G.phase === "board" || G.phase === "end") {
     m.sc = {};
     for (const [id, p] of Object.entries(G.players)) m.sc[id] = [p.score, p.rank, p.last ? (p.last.ok ? 1 : p.last.ans ? 0 : -1) : -2, p.last ? p.last.gain : 0, p.streak];
   }
-  if (G.phase === "board" || G.phase === "end") { m.top = sorted().slice(0, 5).map((p) => [p.name, p.score, p.house]); m.last = isLast(); m.hp = housePoints(); }
+  if (G.phase === "board" || G.phase === "end") { m.top = sorted().slice(0, 5).map((p) => [p.name, p.score, ""]); m.last = isLast(); }
   return m;
 }
 const broadcast = () => net && net.send(stateMsg());
@@ -231,20 +226,11 @@ setInterval(broadcast, 2000);
 // ---------- 진행 ----------
 function counts() { const c = Q().choices.map(() => 0); for (const a of Object.values(G.ans)) c[a.c]++; return c; }
 function sorted() { return Object.values(G.players).sort((a, b) => b.score - a.score || a.joined - b.joined); }
-function housePoints() {
-  const hp = {};
-  for (const k of Object.keys(HOUSES)) {
-    const m = Object.values(G.players).filter((p) => p.house === k);
-    hp[k] = [m.length ? Math.round(m.reduce((s, p) => s + p.score, 0) / m.length) : 0, m.length];
-  }
-  return hp;
-}
 
 function startQuestion(i) {
-  G.qi = i; G.ans = {}; G.phase = "intro"; G.scored = false;
-  const q = Q();
-  G.introEnd = Date.now() + Math.min(7000, 2600 + q.text.length * 55);
+  G.qi = i; G.ans = {}; G.phase = "question"; G.scored = false; G.startAt = Date.now();
   save(); render(); broadcast(); sendImg(i);
+  if ((Q().points ?? 1) === 2) { QZ.x2Splash(); if (sound) chime(true); }
 }
 function beginAnswering() {
   G.phase = "question"; G.startAt = Date.now();
@@ -252,7 +238,7 @@ function beginAnswering() {
 }
 function reveal() {
   if (G.phase !== "question") return;
-  const q = Q(), T = q.time * 1000, mult = q.points ?? 1;
+  const q = Q(), T = SPEED_MS, mult = q.points ?? 1;
   const before = sorted(); before.forEach((p, i) => (p.prevRank = p.rank || i + 1));
   for (const [id, p] of Object.entries(G.players)) {
     const a = G.ans[id];
@@ -305,9 +291,9 @@ function render(soft) {
   $("#qnTop").textContent = G.qi < 0 ? "대기실" : G.phase === "end" ? "최종 결과" : `문제 ${G.qi + 1} / ${quiz.questions.length}`;
   $("#editLink").classList.toggle("hidden", G.phase !== "lobby");
   const main = $("#btnMain");
-  const label = { lobby: "시험 시작", intro: "보기 공개", question: "바로 정답 공개", reveal: "순위 보기", board: isLast() ? "최종 결과" : "다음 문제", end: "새 게임" }[G.phase];
+  const label = { lobby: "시험 시작", intro: "보기 공개", question: "정답 공개", reveal: "순위 보기", board: isLast() ? "최종 결과" : "다음 문제", end: "새 게임" }[G.phase];
   main.innerHTML = `${label}<span class="kbd">Space</span>`;
-  $("#hint").textContent = (G.phase === "lobby" && warn) || { lobby: "휴대폰·노트북으로 QR 또는 주소에 접속해 PIN을 넣으면 입학합니다. 이름을 누르면 내보낼 수 있어요.", intro: "모자가 문제를 읽는 중…", question: "모두 답하거나 시간이 끝나면 정답이 자동으로 공개됩니다.", reveal: "", board: "", end: "" }[G.phase];
+  $("#hint").textContent = (G.phase === "lobby" && warn) || { lobby: "휴대폰·노트북으로 QR 또는 주소에 접속해 PIN을 넣으면 입학합니다. 이름을 누르면 내보낼 수 있어요.", intro: "모자가 문제를 읽는 중…", question: "모두 답하면 정답이 자동으로 공개돼요. 언제든 Space로 바로 공개할 수 있어요.", reveal: "", board: "", end: "" }[G.phase];
 
   if (G.phase === "lobby") {
     if (soft && $("#roster")) { $("#roster").innerHTML = rosterHTML(); return; }
@@ -335,7 +321,7 @@ function render(soft) {
     v.innerHTML = `<div class="qv ${rv ? "reveal" : ""}">
       <div class="qtext">${esc(q.text)}</div>
       <div class="mid">
-        ${rv ? `<div></div>` : `<div class="timer" id="timer"><svg viewBox="0 0 120 120"><circle class="bgc" cx="60" cy="60" r="52"/><circle class="fg" id="tfg" cx="60" cy="60" r="52" stroke-dasharray="326.7"/></svg><div class="num" id="tnum">${q.time}</div></div>`}
+        <div class="stat">${(q.points ?? 1) === 2 ? '<span class="x2tag">점수 2배</span>' : ""}</div>
         <div class="media">${rv && !q.img ? hatBox(line) : media}</div>
         <div class="stat"><b id="ansCnt">${Object.keys(G.ans).length}</b><span class="muted">/ ${ids().length} 답변</span></div>
       </div>
@@ -349,31 +335,20 @@ function render(soft) {
         const mv = p.prevRank && p.prevRank > p.rank ? `▲${p.prevRank - p.rank}` : "";
         return `<div class="row" style="animation-delay:${(top.length - i) * .12}s;${p.house ? `--hc:${HOUSES[p.house].color}` : ""}">
           <span class="no">${p.rank}</span><span class="nm">${p.house ? crest(p.house) : ""}${esc(p.name)}</span><span class="pt">${p.score.toLocaleString()}</span><span class="mv">${mv}</span></div>`; }).join("") || '<p class="muted">아직 참가자가 없어요.</p>'}</div></div>
-      <div>${houseHTML()}<div style="margin-top:14px">${hatBox(pick(LINES.board))}</div></div></div>`;
-    setTimeout(fillHouses, 100); talk();
+      <div>${hatBox(pick(LINES.board))}</div></div>`;
+    talk();
   } else if (G.phase === "end") {
-    const s = sorted(), hp = housePoints();
-    const best = Object.entries(hp).filter(([, v]) => v[1]).sort((a, b) => b[1][0] - a[1][0])[0];
+    const s = sorted();
     const pod = (p, n) => p ? `<div class="pod p${n}"><div class="nm">${p.house ? `<span style="color:${HOUSES[p.house].color}">${crest(p.house)}</span> ` : ""}${esc(p.name)}</div><div class="pt">${p.score.toLocaleString()}점</div><div class="blk">${n}</div></div>` : "";
     v.innerHTML = `<div class="end"><h1 class="title-deco">최고의 마법사</h1>
       <div class="podium">${pod(s[1], 2)}${pod(s[0], 1)}${pod(s[2], 3)}</div>
-      <div>${best ? `<p class="cup" style="--hc:${HOUSES[best[0]].color}">🏆 기숙사 우승: <b>${HOUSES[best[0]].name}</b> <span class="muted">(1인 평균 ${best[1][0].toLocaleString()}점)</span></p>` : ""}
-      <p class="muted">${s.slice(3, 10).map((p) => `${p.rank}. ${esc(p.name)} ${p.score.toLocaleString()}`).join(" · ")}</p></div></div>`;
+      <div><p class="muted">${s.slice(3, 10).map((p) => `${p.rank}. ${esc(p.name)} ${p.score.toLocaleString()}`).join(" · ")}</p></div></div>`;
   }
 }
 function rosterHTML() {
   return ids().map((id) => { const p = G.players[id];
     return `<span class="tag" data-id="${id}" ${p.house ? `data-h style="--hc:${HOUSES[p.house].color}"` : ""}>${p.house ? crest(p.house) : ""}${esc(p.name)}</span>`; }).join("")
     || '<span class="muted">아직 아무도 입학하지 않았어요…</span>';
-}
-function houseHTML() {
-  const hp = housePoints();
-  return `<div class="houses">${Object.entries(HOUSES).map(([k, h]) => `<div class="hg" style="--hc:${h.color}">
-    <b>${hp[k][0].toLocaleString()}</b><div class="tube"><div class="gems" data-k="${k}"></div></div><span class="crest-w">${crest(k)}</span><small>${h.name} ${hp[k][1]}명</small></div>`).join("")}</div>`;
-}
-function fillHouses() {
-  const hp = housePoints(), max = Math.max(1, ...Object.values(hp).map((v) => v[0]));
-  document.querySelectorAll(".gems").forEach((g) => (g.style.height = (hp[g.dataset.k][0] / max) * 92 + "%"));
 }
 function updateCount() { const el = $("#ansCnt"); if (el) el.textContent = Object.keys(G.ans).length; }
 function joinUrl() {
@@ -390,24 +365,10 @@ function confetti() {
   }
 }
 
-// 타이머 (화면 갱신)
-let lastSec = -1;
+// 예전 저장본이 "문제 읽기" 단계에 멈춰 있으면 바로 문제로
 function tick() {
   requestAnimationFrame(tick);
-  if (!G) return;
-  if (G.phase === "intro") {
-    const total = Math.min(7000, 2600 + Q().text.length * 55), left = G.introEnd - Date.now();
-    const rb = $("#readbar"); if (rb) rb.style.transform = `scaleX(${Math.max(0, left / total)})`;
-    if (left <= 0) beginAnswering();
-  } else if (G.phase === "question") {
-    const T = Q().time * 1000, left = G.startAt + T - Date.now();
-    const sec = Math.max(0, Math.ceil(left / 1000));
-    const fg = $("#tfg"); if (fg) fg.style.strokeDashoffset = 326.7 * (1 - Math.max(0, left) / T);
-    const n = $("#tnum"); if (n) n.textContent = sec;
-    $("#timer")?.classList.toggle("low", sec <= 5);
-    if (sec !== lastSec) { lastSec = sec; if (sound && sec <= 5 && sec > 0) beep(sec === 1 ? 990 : 760, .09, "square", .05); }
-    if (left <= -600) reveal();
-  }
+  if (G && G.phase === "intro") beginAnswering();
 }
 
 // ---------- 버튼 ----------
