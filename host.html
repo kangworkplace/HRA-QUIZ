@@ -7,12 +7,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@500;700&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="qz.css?v=13">
+<link rel="stylesheet" href="qz.css?v=14">
 <style>
   body { display: grid; grid-template-rows: auto 1fr auto; height: 100vh; overflow: hidden; }
-  .top { display: flex; align-items: center; gap: 18px; padding: 12px 28px; background: linear-gradient(rgba(7,13,22,.9), rgba(7,13,22,.4)); }
+  .top { display: flex; align-items: center; gap: 18px; padding: 12px 28px; background: rgba(18,32,62,.82); border-bottom: 2px solid rgba(255,216,119,.5); }
   .top .brand { font-family: var(--deco); color: var(--gold); font-size: 20px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .chip { border: 1px solid rgba(228,204,150,.4); border-radius: 999px; padding: 6px 16px; font-weight: 700; color: var(--gold); background: rgba(0,0,0,.35); white-space: nowrap; }
+  .chip { border: 1px solid rgba(255,216,119,.7); border-radius: 999px; padding: 6px 16px; font-weight: 700; color: var(--gold); background: rgba(14,26,52,.7); white-space: nowrap; }
   .chip b { font-family: var(--serif); font-size: 1.15em; letter-spacing: .12em; color: #fff; }
   .net-dot { width: 10px; height: 10px; border-radius: 50%; background: #c33; display: inline-block; margin-right: 6px; }
   .net-dot.ok { background: #4c4; box-shadow: 0 0 8px #4c4; }
@@ -29,7 +29,7 @@
   .lobby .bubble { font-size: clamp(18px, 1.8vw, 26px); max-width: 560px; margin: 0 auto; }
   .lobby .bubble::after { left: 50%; bottom: -10px; margin-left: -11px; }
   .lobby h1 { font-size: clamp(34px, 4vw, 64px); text-align: center; line-height: 1.15; }
-  .lobby .sub { text-align: center; font-family: var(--serif); color: var(--muted); letter-spacing: .3em; margin: 6px 0 18px; }
+  .lobby .sub { text-align: center; font-family: var(--serif); color: var(--ink); letter-spacing: .3em; margin: 6px 0 18px; }
   .join-card { background: var(--parch); color: var(--parch-ink); border-radius: 20px; padding: 26px; display: grid; grid-template-columns: auto 1fr; gap: 24px; align-items: center;
     box-shadow: 0 20px 60px rgba(0,0,0,.5), inset 0 0 50px rgba(120,80,30,.3); }
   #qr { background: var(--parch); padding: 6px; border-radius: 8px; }
@@ -37,8 +37,8 @@
   .join-card .pin { font-family: var(--serif); font-size: clamp(44px, 5vw, 80px); font-weight: 700; letter-spacing: .14em; line-height: 1; color: #5b1a1e; }
   .join-card .url { font-size: 15px; word-break: break-all; margin-top: 10px; }
   .roster { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; max-height: 32vh; overflow: auto; align-content: flex-start; }
-  .tag { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; background: rgba(243,230,196,.12); border: 1px solid rgba(228,204,150,.35);
-    font-weight: 700; animation: pop .4s cubic-bezier(.2,1.6,.5,1); }
+  .tag { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; background: rgba(14,26,52,.6); border: 1px solid rgba(255,216,119,.6);
+    font-weight: 700; font-size: 20px; animation: pop .4s cubic-bezier(.2,1.6,.5,1); }
   .tag:hover { text-decoration: line-through; cursor: pointer; }
   @keyframes pop { from { transform: scale(.3); opacity: 0; } }
 
@@ -49,7 +49,7 @@
   .intro .bubble { font-size: clamp(28px, 3.2vw, 54px); line-height: 1.35; padding: 34px 40px; white-space: pre-line; }
   .intro .bubble::after { left: -10px; top: 50%; margin-top: -11px; }
   .intro .x2 { display: inline-block; margin-top: 18px; padding: 6px 18px; border-radius: 999px; background: var(--g); color: #fff; font-weight: 700; }
-  .readbar { height: 6px; background: rgba(255,255,255,.12); border-radius: 3px; margin-top: 26px; overflow: hidden; }
+  .readbar { height: 10px; background: rgba(14,26,52,.5); border-radius: 3px; margin-top: 26px; overflow: hidden; }
   .readbar i { display: block; height: 100%; background: var(--gold); width: 100%; transform-origin: left; }
 
   /* --- 문제 --- */
@@ -62,14 +62,14 @@
   .media > .hat-wrap { height: 100%; width: min(460px, 100%); display: flex; align-items: center; justify-content: center; }
   .media > .hat-wrap .hat { max-height: 100%; }
   .setbar { display: flex; gap: 6px; }
-  .setbar button { border: 1px solid rgba(228,204,150,.4); border-radius: 999px; padding: 6px 14px; font-weight: 700; color: var(--gold); background: rgba(0,0,0,.35); white-space: nowrap; }
+  .setbar button { border: 1px solid rgba(255,216,119,.7); border-radius: 999px; padding: 6px 14px; font-weight: 700; color: var(--gold); background: rgba(14,26,52,.7); white-space: nowrap; }
   .setbar button.on { background: var(--gold); color: #2b1d0c; border-color: var(--gold); box-shadow: 0 0 14px rgba(228,204,150,.5); }
   .setbar button:hover:not(.on) { border-color: var(--gold); }
   .side { display: grid; justify-items: center; gap: 14px; }
   .timer { position: relative; width: 150px; height: 150px; justify-self: center; }
   .timer svg { width: 100%; height: 100%; transform: rotate(-90deg); }
   .timer circle { fill: none; stroke-width: 10; }
-  .timer .bgc { stroke: rgba(255,255,255,.12); fill: rgba(0,0,0,.4); }
+  .timer .bgc { stroke: rgba(255,255,255,.25); fill: rgba(14,26,52,.75); }
   .timer .fg { stroke: var(--gold); stroke-linecap: round; transition: stroke .3s; }
   .timer.low .fg { stroke: #e0533e; }
   .timer .num { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--serif); font-size: 54px; font-weight: 700; }
@@ -87,8 +87,8 @@
   .ch .cicon { width: 46px; height: 46px; }
   .ch .cnt { margin-left: auto; font-family: var(--serif); font-size: .9em; }
   .ch .bar { position: absolute; left: 0; bottom: 0; height: 8px; background: rgba(255,255,255,.6); width: 0; transition: width .8s ease; }
-  .reveal .ch:not(.right) { opacity: .35; filter: grayscale(.7); transform: scale(.97); }
-  .reveal .ch.right { transform: scale(1.02); box-shadow: 0 0 0 4px var(--gold), 0 0 40px rgba(228,204,150,.6); }
+  .reveal .ch:not(.right) { opacity: .5; filter: grayscale(.6) brightness(.85); transform: scale(.97); }
+  .reveal .ch.right { transform: scale(1.02); box-shadow: 0 0 0 6px #fff, 0 0 0 10px var(--gold), 0 0 40px rgba(255,216,119,.8); }
   .ch .ok { font-size: 1.2em; }
   .say { display: flex; align-items: center; gap: 14px; }
   .say .hat { width: 220px; flex: none; }
@@ -110,13 +110,14 @@
   .board h2 { font-size: 40px; margin-bottom: 18px; }
   .rank { display: grid; gap: 12px; }
   .row { display: grid; grid-template-columns: 56px 1fr auto auto; gap: 16px; align-items: center; padding: 14px 22px; border-radius: 12px;
-    background: linear-gradient(90deg, rgba(243,230,196,.16), rgba(243,230,196,.05)); border: 1px solid rgba(228,204,150,.3); font-size: 26px; font-weight: 700;
+    background: linear-gradient(90deg, rgba(14,26,52,.75), rgba(14,26,52,.45)); border: 1px solid rgba(255,216,119,.5); font-size: 28px; font-weight: 700;
     animation: slide .5s both; }
   .row .no { font-family: var(--serif); color: var(--gold); font-size: 30px; text-align: center; }
   .row .nm { display: flex; align-items: center; gap: 10px; }
   .row .pt { font-family: var(--serif); }
-  .row .mv { font-size: 16px; color: #8fd18f; min-width: 50px; text-align: right; }
-  .row:nth-child(1) { background: linear-gradient(90deg, rgba(228,204,150,.45), rgba(228,204,150,.1)); border-color: var(--gold); }
+  .row .mv { font-size: 18px; color: #9ff09f; min-width: 50px; text-align: right; }
+  .row:nth-child(1) { background: linear-gradient(90deg, #ffd877, #e3b552); color: #2b1d0c; border-color: #fff; }
+  .row:nth-child(1) .no { color: #5b1a1e; }
   @keyframes slide { from { transform: translateX(-60px); opacity: 0; } }
 
   /* --- 최종 --- */
@@ -162,7 +163,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="sample.js?v=6"></script>
-<script src="qz-common.js?v=13"></script>
+<script src="qz-common.js?v=14"></script>
 <script>
 const { $, esc, icon, hatSVG, LINES, pick, beep, chime, qTime } = QZ;
 const SAVE = "qz-host-game";

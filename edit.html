@@ -7,10 +7,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@500;700&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="qz.css?v=13">
+<link rel="stylesheet" href="qz.css?v=14">
 <style>
   body { min-height: 100vh; }
-  .top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 24px; background: rgba(7,13,22,.85); border-bottom: 1px solid rgba(228,204,150,.25); position: sticky; top: 0; z-index: 5; }
+  .top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 24px; background: rgba(18,32,62,.88); border-bottom: 1px solid rgba(255,216,119,.45); position: sticky; top: 0; z-index: 5; }
   .top h1 { font-size: 20px; flex: 1; min-width: 200px; }
   .top .btn { padding: 9px 16px; font-size: 14px; text-decoration: none; }
   .saved { font-size: 13px; color: var(--muted); min-width: 70px; }
@@ -88,7 +88,7 @@
 </div>
 
 <script src="sample.js?v=6"></script>
-<script src="qz-common.js?v=13"></script>
+<script src="qz-common.js?v=14"></script>
 <script>
 const { $, esc, icon } = QZ;
 let book, quiz, curSet = +(localStorage.getItem("qz-edit-set") || 0) || 0, cur = 0, saveT;

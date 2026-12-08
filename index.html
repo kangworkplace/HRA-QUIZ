@@ -8,12 +8,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@500;700&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="qz.css?v=13">
+<link rel="stylesheet" href="qz.css?v=14">
 <style>
   /* ===================== 공통 ===================== */
   body { min-height: 100dvh; display: flex; flex-direction: column; }
   .bar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; padding-top: max(10px, env(safe-area-inset-top));
-    background: rgba(7,13,22,.75); border-bottom: 1px solid rgba(228,204,150,.2); backdrop-filter: blur(6px); position: sticky; top: 0; z-index: 5; }
+    background: rgba(18,32,62,.85); border-bottom: 1px solid rgba(255,216,119,.45); backdrop-filter: blur(6px); position: sticky; top: 0; z-index: 5; }
   .bar .me { display: flex; align-items: center; gap: 6px; font-weight: 700; flex: 1; min-width: 0; }
   .bar .me span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .bar .pts { font-family: var(--serif); color: var(--gold); font-weight: 700; }
@@ -29,7 +29,7 @@
   .join { width: 100%; max-width: 420px; display: grid; gap: 14px; }
   .join h1 { font-size: 30px; text-align: center; line-height: 1.2; }
   .join label { font-size: 14px; color: var(--muted); display: grid; gap: 6px; }
-  .join input { width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid rgba(228,204,150,.45); background: rgba(243,230,196,.08); font-size: 18px; outline: none; }
+  .join input { width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid rgba(255,216,119,.6); background: rgba(14,26,52,.55); font-size: 18px; outline: none; }
   .join input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(228,204,150,.2); }
   .join input.pin { font-family: var(--serif); letter-spacing: .3em; text-align: center; font-size: 26px; }
   .join .btn { padding: 16px; font-size: 18px; }
@@ -46,7 +46,7 @@
     box-shadow: 0 5px 0 color-mix(in srgb, var(--c) 50%, #000); text-shadow: 0 1px 3px rgba(0,0,0,.5); transition: transform .08s; }
   .ans:active { transform: translateY(3px); box-shadow: 0 2px 0 color-mix(in srgb, var(--c) 50%, #000); }
   .ans .k { display: none; }
-  .tbar { height: 8px; border-radius: 4px; background: rgba(255,255,255,.12); overflow: hidden; }
+  .tbar { height: 8px; border-radius: 4px; background: rgba(14,26,52,.5); overflow: hidden; }
   .tbar i { display: block; height: 100%; background: var(--gold); transform-origin: left; }
   .tbar.low i { background: #e0533e; }
   .x2tag { justify-self: center; display: block; width: max-content; margin: 0 auto 6px; padding: 4px 14px; border-radius: 999px; background: var(--g); color: #fff; font-size: 15px; font-weight: 700; }
@@ -55,14 +55,14 @@
   .result { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; border-radius: 20px; padding: 24px; }
   .result.ok { background: radial-gradient(circle at 50% 30%, rgba(80,200,120,.35), rgba(20,60,35,.6)); }
   .result.no { background: radial-gradient(circle at 50% 30%, rgba(220,80,70,.3), rgba(70,15,15,.6)); }
-  .result.none { background: rgba(255,255,255,.05); }
+  .result.none { background: rgba(14,26,52,.45); }
   .result .big { font-size: 74px; line-height: 1; }
   .result h2 { margin: 0; font-size: 30px; }
   .result .gain { font-family: var(--serif); font-size: 34px; color: var(--gold); font-weight: 700; }
-  .pill { display: inline-block; padding: 6px 16px; border-radius: 999px; background: rgba(0,0,0,.35); border: 1px solid rgba(228,204,150,.35); }
+  .pill { display: inline-block; padding: 6px 16px; border-radius: 999px; background: rgba(14,26,52,.6); border: 1px solid rgba(228,204,150,.35); }
   .rankbig { font-family: var(--deco); font-size: 72px; color: var(--gold); line-height: 1; text-shadow: 0 0 30px rgba(228,204,150,.4); }
   .toplist { width: 100%; max-width: 420px; display: grid; gap: 6px; text-align: left; }
-  .toplist div { display: flex; gap: 10px; padding: 8px 14px; border-radius: 10px; background: rgba(243,230,196,.08); }
+  .toplist div { display: flex; gap: 10px; padding: 8px 14px; border-radius: 10px; background: rgba(14,26,52,.5); }
   .toplist div.mine { background: rgba(228,204,150,.3); }
   .toplist b { font-family: var(--serif); color: var(--gold); width: 22px; }
   .toplist span:last-child { margin-left: auto; font-family: var(--serif); }
@@ -91,7 +91,7 @@
     #screen > * { width: 100%; max-width: 1180px; }
     .join-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center; flex: 1; }
     .join-wrap .hat-sm { width: 300px; }
-    .join { max-width: 460px; background: rgba(7,13,22,.6); border: 1px solid rgba(228,204,150,.3); border-radius: 22px; padding: 32px; }
+    .join { max-width: 460px; background: rgba(18,32,62,.7); border: 1px solid rgba(228,204,150,.3); border-radius: 22px; padding: 32px; }
     .qscreen { flex: 1; display: grid; grid-template-columns: 1.1fr 1fr; gap: 36px; align-items: center; }
     .qleft { display: grid; gap: 18px; }
     .qleft .say { display: flex; gap: 16px; align-items: flex-start; }
@@ -129,7 +129,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="sample.js?v=6"></script>
-<script src="qz-common.js?v=13"></script>
+<script src="qz-common.js?v=14"></script>
 <script>
 const { $, esc, icon, hatSVG, LINES, pick, rid } = QZ;
 document.getElementById("candles").innerHTML = Array.from({ length: 8 }, (_, i) =>
