@@ -24,45 +24,11 @@ window.QZ = (() => {
   ];
   const icon = (i) => `<svg class="cicon" viewBox="0 0 100 100" aria-hidden="true">${CHOICES[i].svg}</svg>`;
 
-  // ---------- 마법 모자 (직접 그린 깜찍한 SVG) ----------
+  // ---------- 마법 모자 (보내주신 그림 그대로: img/hat-*.png) ----------
   // mood: "" 기본 · "happy" 웃음+하트 · "think" 물음표 · "sleep" 쿨쿨
+  const HAT_IMG = { "": "main", happy: "happy", think: "think", sleep: "sleep" };
   function hatSVG(mood = "") {
-    const ink = "#3a2416";
-    const eyes = mood === "happy"
-      ? `<path d="M83 118q7-10 14 0M125 118q7-10 14 0" fill="none" stroke="${ink}" stroke-width="4.5" stroke-linecap="round"/>`
-      : mood === "sleep"
-      ? `<path d="M83 114q7 7 14 0M125 114q7 7 14 0" fill="none" stroke="${ink}" stroke-width="4.5" stroke-linecap="round"/>`
-      : `<g class="eye"><ellipse cx="90" cy="115" rx="7" ry="8" fill="#22140b"/><circle cx="92.5" cy="111.5" r="2.4" fill="#fff"/></g>
-         <g class="eye"><ellipse cx="132" cy="115" rx="7" ry="8" fill="#22140b"/><circle cx="134.5" cy="111.5" r="2.4" fill="#fff"/></g>`;
-    const extra = mood === "happy"
-      ? `<path class="hat-fx" d="M38 92c-6-8-18-3-14 6 2 5 10 10 14 13 4-3 12-8 14-13 4-9-8-14-14-6z" fill="#e8848c"/>`
-      : mood === "think"
-      ? `<text class="hat-fx" x="190" y="78" font-size="40" font-weight="700" fill="#e4cc96" font-family="Georgia,serif">?</text>`
-      : mood === "sleep"
-      ? `<text class="hat-fx" x="176" y="96" font-size="22" font-weight="700" fill="#e4cc96" font-family="Georgia,serif">z<tspan dx="2" dy="-12" font-size="26">z</tspan><tspan dx="2" dy="-12" font-size="30">z</tspan></text>`
-      : `<path class="hat-fx" d="M30 70l12 14M22 92l16 4" stroke="#e8c45a" stroke-width="5" stroke-linecap="round"/>`;
-    return `<svg class="hat" viewBox="0 0 220 200" aria-label="마법 모자">
-  <ellipse cx="112" cy="186" rx="92" ry="8" fill="rgba(0,0,0,.28)"/>
-  <g class="hat-body">
-    <path d="M20 172C4 170 4 150 22 144c8-3 16-3 22-4C46 108 64 78 92 56c20-16 40-28 58-34 12-10 26-14 36-6 9 7 8 20 1 24-8-6-19-5-25 3-6 9-4 24 0 38 8 24 18 46 22 60 10 1 20 2 26 6 14 9 8 26-8 28-40 6-150 6-194-3z"
-      fill="#a06c4a" stroke="${ink}" stroke-width="6" stroke-linejoin="round"/>
-    <path d="M24 170c36-6 140-8 182-2-4 9-44 14-96 14-42 0-72-4-86-12z" fill="#7d4f33" opacity=".55"/>
-    <path d="M36 164c34-9 124-10 158 0" fill="none" stroke="${ink}" stroke-width="4.5" stroke-linecap="round"/>
-    <path d="M104 58c-12 12-22 26-28 42" fill="none" stroke="#d2a27a" stroke-width="7" stroke-linecap="round" opacity=".65"/>
-    <path d="M116 78c14-8 30-8 40 0M146 36c8-5 18-5 22 0" fill="none" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>
-    <path d="M160 26c4-4 12-6 16-2" fill="none" stroke="#d2a27a" stroke-width="4" stroke-linecap="round" opacity=".6"/>
-  </g>
-  <g class="hat-eyes">
-    ${eyes}
-    <ellipse cx="74" cy="131" rx="11" ry="6.5" fill="#f08c84" opacity=".75"/>
-    <ellipse cx="148" cy="131" rx="11" ry="6.5" fill="#f08c84" opacity=".75"/>
-  </g>
-  <g class="hat-mouth">
-    <path d="M103 126q4 6 8 0q4 6 8 0" fill="none" stroke="${ink}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-    <path class="mouth-open" d="M105 128q6 13 12 0z" fill="#d0554e" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round"/>
-  </g>
-  ${extra}
-</svg>`;
+    return `<img class="hat" src="img/hat-${HAT_IMG[mood] || "main"}.png?v=1" alt="마법 모자" draggable="false">`;
   }
 
   // ---------- 메시지 주고받기 ----------

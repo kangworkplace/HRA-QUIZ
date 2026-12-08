@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@500;700&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="qz.css?v=11">
+<link rel="stylesheet" href="qz.css?v=12">
 <style>
   body { display: grid; grid-template-rows: auto 1fr auto; height: 100vh; overflow: hidden; }
   .top { display: flex; align-items: center; gap: 18px; padding: 12px 28px; background: linear-gradient(rgba(7,13,22,.9), rgba(7,13,22,.4)); }
@@ -58,7 +58,7 @@
     padding: 14px 24px; box-shadow: 0 10px 30px rgba(0,0,0,.4); white-space: pre-line; line-height: 1.35; }
   .mid { display: grid; grid-template-columns: 180px 1fr 180px; align-items: center; gap: 20px; min-height: 0; }
   .media { height: 100%; min-height: 0; display: flex; align-items: center; justify-content: center; }
-  .media img { max-height: 100%; max-width: 100%; border-radius: 12px; border: 6px solid var(--parch); box-shadow: 0 16px 50px rgba(0,0,0,.6); object-fit: contain; }
+  .media img:not(.hat) { max-height: 100%; max-width: 100%; border-radius: 12px; border: 6px solid var(--parch); box-shadow: 0 16px 50px rgba(0,0,0,.6); object-fit: contain; }
   .media > .hat-wrap { height: 100%; width: min(300px, 100%); display: flex; align-items: center; }
   .media > .hat-wrap .hat { max-height: 100%; }
   .setbar { display: flex; gap: 6px; }
@@ -152,7 +152,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="sample.js?v=6"></script>
-<script src="qz-common.js?v=11"></script>
+<script src="qz-common.js?v=12"></script>
 <script>
 const { $, esc, icon, hatSVG, LINES, pick, beep, chime, qTime } = QZ;
 const SAVE = "qz-host-game";
