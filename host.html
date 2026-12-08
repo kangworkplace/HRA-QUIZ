@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@500;700&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="qz.css?v=12">
+<link rel="stylesheet" href="qz.css?v=13">
 <style>
   body { display: grid; grid-template-rows: auto 1fr auto; height: 100vh; overflow: hidden; }
   .top { display: flex; align-items: center; gap: 18px; padding: 12px 28px; background: linear-gradient(rgba(7,13,22,.9), rgba(7,13,22,.4)); }
@@ -162,7 +162,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="sample.js?v=6"></script>
-<script src="qz-common.js?v=12"></script>
+<script src="qz-common.js?v=13"></script>
 <script>
 const { $, esc, icon, hatSVG, LINES, pick, beep, chime, qTime } = QZ;
 const SAVE = "qz-host-game";
@@ -174,7 +174,7 @@ const PTS = 100; // 정답 하나 = 100점 (2배 문제 200점). 빠르기는 �
 $("#candles").innerHTML = Array.from({ length: 14 }, (_, i) =>
   `<i style="left:${5 + i * 6.7 + Math.random() * 3}%;top:${4 + Math.random() * 16}%;animation-delay:${-Math.random() * 6}s"></i>`).join("");
 
-const newGame = () => ({ pin: String(1000 + Math.floor(Math.random() * 9000)), phase: "lobby", set: 0, round: 1, qi: -1, players: {}, ans: {}, ban: [], startAt: 0, introEnd: 0, scored: false });
+const newGame = () => ({ pin: String(1000 + Math.floor(Math.random() * 9000)), phase: "lobby", set: 0, setv: 2, round: 1, qi: -1, players: {}, ans: {}, ban: [], startAt: 0, introEnd: 0, scored: false });
 const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(G)); } catch (e) {} };
 const Q = () => quiz.questions[G.qi];
 const isLast = () => G.qi >= quiz.questions.length - 1;
@@ -276,7 +276,7 @@ function main() {
 async function switchSet(n) {
   if (n === G.set && G.phase === "lobby") return;
   const busy = G.phase !== "lobby" && G.phase !== "end";
-  if (!confirm(busy ? `세트 ${G.set + 1} 진행 중이에요. 멈추고 세트 ${n + 1}(으)로 바꿀까요?\n(PIN·참가자·점수는 그대로 이어져요)` : `세트 ${n + 1}(으)로 바꿀까요?\n(PIN·참가자·점수는 그대로 이어져요)`)) return;
+  if (!confirm(busy ? `세트 ${G.set} 진행 중이에요. 멈추고 세트 ${n}(으)로 바꿀까요?\n(PIN·참가자·점수는 그대로 이어져요)` : `세트 ${n}(으)로 바꿀까요?\n(PIN·참가자·점수는 그대로 이어져요)`)) return;
   book = await QZ.loadBook(); // 문제 편집에서 고친 내용 반영
   G.set = n; quiz = book.sets[n];
   G.round = (G.round || 1) + 1; G.phase = "lobby"; G.qi = -1; G.ans = {}; G.scored = false; lastImgSent = {};
@@ -285,7 +285,7 @@ async function switchSet(n) {
 }
 function renderSetbar() {
   $("#setbar").innerHTML = Array.from({ length: QZ.SETS }, (_, i) =>
-    `<button type="button" data-set="${i}" class="${i === G.set ? "on" : ""}" title="${esc(book.sets[i].title)} · ${book.sets[i].questions.length}문제">세트 ${i + 1}</button>`).join("");
+    `<button type="button" data-set="${i}" class="${i === G.set ? "on" : ""}" title="${esc(book.sets[i].title)} · ${book.sets[i].questions.length}문제">세트 ${i}</button>`).join("");
 }
 $("#setbar").onclick = (e) => { const b = e.target.closest("[data-set]"); if (b) switchSet(+b.dataset.set); };
 function resetGame() {
@@ -324,7 +324,7 @@ function render(soft) {
     v.innerHTML = `<div class="lobby">
       <div><div class="bubble">어서 오세요, 마법사님들!<br>QR을 찍고 입학해 주세요. 제가 문제를 낼게요!</div>
         <div class="hat-wrap">${hatSVG()}</div></div>
-      <div><h1 class="title-deco">${esc(quiz.title || `세트 ${G.set + 1}`)}</h1><p class="sub">세트 ${G.set + 1} · ${quiz.questions.length}문제</p>
+      <div><h1 class="title-deco">${esc(quiz.title || `세트 ${G.set}`)}</h1><p class="sub">세트 ${G.set} · ${quiz.questions.length}문제</p>
         <div class="join-card"><div id="qr"></div><div><div class="muted" style="color:#6b5434;font-weight:700">입학 PIN</div><div class="pin">${G.pin}</div>
           <div class="url">${esc(url.replace(/^https?:\/\//, ""))}</div></div></div>
         <div class="roster" id="roster">${rosterHTML()}</div></div></div>`;
@@ -431,6 +431,7 @@ $("#view").addEventListener("click", (e) => {
   book = await QZ.loadBook();
   try { G = JSON.parse(localStorage.getItem(SAVE)); } catch (e) {}
   if (!G || !G.pin) G = newGame();
+  if (G.setv !== 2) { G.set = (+G.set || 0) + 1; G.setv = 2; } // 세트 0 추가 전 저장본: 같은 세트를 가리키게 번호 +1
   G.set = Math.min(Math.max(+G.set || 0, 0), QZ.SETS - 1); G.round = G.round || 1;
   quiz = book.sets[G.set];
   if (G.qi >= quiz.questions.length) Object.assign(G, { phase: "lobby", qi: -1, ans: {}, scored: false });

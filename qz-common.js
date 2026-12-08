@@ -73,17 +73,25 @@ window.QZ = (() => {
     const db = await idb();
     return new Promise((ok, no) => { const t = db.transaction("kv", "readwrite"); t.objectStore("kv").put(v, k); t.oncomplete = ok; t.onerror = () => no(t.error); });
   }
-  // 문제 묶음: 세트 1~5 (교수님별). { sets: [{ title, questions }, ...5개] }
-  const SETS = 5;
-  const emptySet = (i) => ({ title: `세트 ${i + 1}`, questions: [] });
+  // 문제 묶음: 세트 0~5 (세트 0 + 교수님별 1~5). { v: 2, sets: [{ title, questions }, ...6개] }
+  // 세트 번호 = 칸 순서(0부터). 문제 편집에서 세트 순서를 바꿀 수 있어요.
+  const SETS = 6;
+  const emptySet = (i) => ({ title: `세트 ${i}`, questions: [] });
   function toBook(d) {
     let sets;
-    if (d && Array.isArray(d.sets)) sets = d.sets.slice(0, SETS);
-    else if (d && Array.isArray(d.questions)) sets = [d]; // 예전 저장본(세트 하나) → 세트 1
-    else sets = [{ ...structuredClone(window.SAMPLE_QUIZ), title: "세트 1" }];
-    sets = sets.map((s, i) => ({ title: (s && s.title) || `세트 ${i + 1}`, questions: (s && Array.isArray(s.questions)) ? s.questions : [] }));
+    if (d && Array.isArray(d.sets)) {
+      sets = d.sets.slice();
+      if (d.v !== 2) sets.unshift(emptySet(0)); // 예전(세트 1~5) 저장본 → 맨 앞에 빈 세트 0 추가, 1~5 번호 그대로
+    } else if (d && Array.isArray(d.questions)) sets = [emptySet(0), d]; // 아주 예전 저장본(세트 하나) → 세트 1
+    else sets = [emptySet(0), { ...structuredClone(window.SAMPLE_QUIZ), title: "세트 1" }];
+    sets = sets.slice(0, SETS).map((s, i) => ({ title: (s && s.title) || `세트 ${i}`, questions: (s && Array.isArray(s.questions)) ? s.questions : [] }));
     while (sets.length < SETS) sets.push(emptySet(sets.length));
-    return { sets };
+    return { v: 2, sets };
+  }
+  // 세트 순서 바꾸기 (i ↔ j). 기본 이름("세트 3")이면 새 자리 번호로 고쳐 줌
+  function swapSets(b, i, j) {
+    [b.sets[i], b.sets[j]] = [b.sets[j], b.sets[i]];
+    for (const k of [i, j]) if (/^세트 \d+$/.test(b.sets[k].title)) b.sets[k].title = `세트 ${k}`;
   }
   const loadBook = async () => toBook(await kvGet("quiz").catch(() => null));
   const saveBook = (b) => kvSet("quiz", b);
@@ -182,5 +190,5 @@ window.QZ = (() => {
     board: ["순위를 볼게요!", "누가 앞서 나가고 있을까요?", "아직 승부는 끝나지 않았어요!"],
   };
 
-  return { gate, CFG, LOCAL, CHOICES, icon, hatSVG, net, SETS, toBook, loadBook, saveBook, READ_S, ANS_S, qTime, makeImages, kvGet, kvSet, $, esc, rid, pick, beep, chime, x2Splash, LINES, params };
+  return { gate, CFG, LOCAL, CHOICES, icon, hatSVG, net, SETS, toBook, swapSets, loadBook, saveBook, READ_S, ANS_S, qTime, makeImages, kvGet, kvSet, $, esc, rid, pick, beep, chime, x2Splash, LINES, params };
 })();

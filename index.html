@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@500;700&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="qz.css?v=12">
+<link rel="stylesheet" href="qz.css?v=13">
 <style>
   /* ===================== 공통 ===================== */
   body { min-height: 100dvh; display: flex; flex-direction: column; }
@@ -129,7 +129,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="sample.js?v=6"></script>
-<script src="qz-common.js?v=12"></script>
+<script src="qz-common.js?v=13"></script>
 <script>
 const { $, esc, icon, hatSVG, LINES, pick, rid } = QZ;
 document.getElementById("candles").innerHTML = Array.from({ length: 8 }, (_, i) =>
@@ -207,7 +207,7 @@ function render(err) {
   const answered = myAns && myAns.qi === S.qi;
   switch (S.ph) {
     case "lobby":
-      key("lobby", () => `<div class="center talking"><div class="pill">${esc(S.title || "세트 " + ((S.set || 0) + 1))}</div><div class="bubble top">${S.ids.includes(me.pid) ? "입학 완료! 곧 시험을 시작할게요~" : "입학 명부에 이름을 올리는 중이에요…"}</div>
+      key("lobby", () => `<div class="center talking"><div class="pill">${esc(S.title || "세트 " + (S.set || 0))}</div><div class="bubble top">${S.ids.includes(me.pid) ? "입학 완료! 곧 시험을 시작할게요~" : "입학 명부에 이름을 올리는 중이에요…"}</div>
         <div class="hat-sm">${hatSVG()}</div><p class="muted">지금 <b id="joinedCnt">${S.ids.length}</b>명의 마법사가 모였어요</p>
         <p class="muted desk-only">노트북에서는 숫자키 1·2·3·4로도 답할 수 있어요.</p></div>`, () => { const c = $("#joinedCnt"); if (c) c.textContent = S.ids.length; });
       break;
