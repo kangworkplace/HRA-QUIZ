@@ -101,8 +101,21 @@ window.QZ = (() => {
     const db = await idb();
     return new Promise((ok, no) => { const t = db.transaction("kv", "readwrite"); t.objectStore("kv").put(v, k); t.oncomplete = ok; t.onerror = () => no(t.error); });
   }
-  const loadQuiz = async () => (await kvGet("quiz").catch(() => null)) || structuredClone(window.SAMPLE_QUIZ);
-  const saveQuiz = (q) => kvSet("quiz", q);
+  // 문제 묶음: 세트 1~5 (교수님별). { sets: [{ title, questions }, ...5개] }
+  const SETS = 5;
+  const emptySet = (i) => ({ title: `세트 ${i + 1}`, questions: [] });
+  function toBook(d) {
+    let sets;
+    if (d && Array.isArray(d.sets)) sets = d.sets.slice(0, SETS);
+    else if (d && Array.isArray(d.questions)) sets = [d]; // 예전 저장본(세트 하나) → 세트 1
+    else sets = [{ ...structuredClone(window.SAMPLE_QUIZ), title: "세트 1" }];
+    sets = sets.map((s, i) => ({ title: (s && s.title) || `세트 ${i + 1}`, questions: (s && Array.isArray(s.questions)) ? s.questions : [] }));
+    while (sets.length < SETS) sets.push(emptySet(sets.length));
+    return { sets };
+  }
+  const loadBook = async () => toBook(await kvGet("quiz").catch(() => null));
+  const saveBook = (b) => kvSet("quiz", b);
+  const qTime = (q) => (q && q.time) || 20;
 
   // 사진 줄이기: 큰 화면용(1280px)과 참가자 전송용 작은 사진(480px)
   async function shrink(file, max, quality) {
@@ -195,5 +208,5 @@ window.QZ = (() => {
     board: ["순위를 보자꾸나…", "누가 앞서 나가고 있을까?", "아직 승부는 끝나지 않았다!"],
   };
 
-  return { gate, CFG, LOCAL, CHOICES, icon, hatSVG, net, loadQuiz, saveQuiz, makeImages, kvGet, kvSet, $, esc, rid, pick, beep, chime, x2Splash, LINES, params };
+  return { gate, CFG, LOCAL, CHOICES, icon, hatSVG, net, SETS, toBook, loadBook, saveBook, qTime, makeImages, kvGet, kvSet, $, esc, rid, pick, beep, chime, x2Splash, LINES, params };
 })();

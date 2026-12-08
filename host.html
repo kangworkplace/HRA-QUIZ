@@ -7,11 +7,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@500;700&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="qz.css?v=8">
+<link rel="stylesheet" href="qz.css?v=9">
 <style>
   body { display: grid; grid-template-rows: auto 1fr auto; height: 100vh; overflow: hidden; }
   .top { display: flex; align-items: center; gap: 18px; padding: 12px 28px; background: linear-gradient(rgba(7,13,22,.9), rgba(7,13,22,.4)); }
-  .top .brand { font-family: var(--deco); color: var(--gold); font-size: 20px; flex: 1; }
+  .top .brand { font-family: var(--deco); color: var(--gold); font-size: 20px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .chip { border: 1px solid rgba(228,204,150,.4); border-radius: 999px; padding: 6px 16px; font-weight: 700; color: var(--gold); background: rgba(0,0,0,.35); white-space: nowrap; }
   .chip b { font-family: var(--serif); font-size: 1.15em; letter-spacing: .12em; color: #fff; }
   .net-dot { width: 10px; height: 10px; border-radius: 50%; background: #c33; display: inline-block; margin-right: 6px; }
@@ -61,6 +61,18 @@
   .media img { max-height: 100%; max-width: 100%; border-radius: 12px; border: 6px solid var(--parch); box-shadow: 0 16px 50px rgba(0,0,0,.6); object-fit: contain; }
   .media > .hat-wrap { height: 100%; width: min(300px, 100%); display: flex; align-items: center; }
   .media > .hat-wrap .hat { max-height: 100%; }
+  .setbar { display: flex; gap: 6px; }
+  .setbar button { border: 1px solid rgba(228,204,150,.4); border-radius: 999px; padding: 6px 14px; font-weight: 700; color: var(--gold); background: rgba(0,0,0,.35); white-space: nowrap; }
+  .setbar button.on { background: var(--gold); color: #2b1d0c; border-color: var(--gold); box-shadow: 0 0 14px rgba(228,204,150,.5); }
+  .setbar button:hover:not(.on) { border-color: var(--gold); }
+  .side { display: grid; justify-items: center; gap: 14px; }
+  .timer { position: relative; width: 150px; height: 150px; justify-self: center; }
+  .timer svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .timer circle { fill: none; stroke-width: 10; }
+  .timer .bgc { stroke: rgba(255,255,255,.12); fill: rgba(0,0,0,.4); }
+  .timer .fg { stroke: var(--gold); stroke-linecap: round; transition: stroke .3s; }
+  .timer.low .fg { stroke: #e0533e; }
+  .timer .num { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--serif); font-size: 54px; font-weight: 700; }
   .x2tag { display: inline-block; padding: 10px 18px; border-radius: 14px; background: var(--g); color: #fff; font-size: 28px; font-weight: 700; box-shadow: 0 0 24px rgba(163,38,42,.7); }
   .stat { text-align: center; }
   .stat b { display: block; font-family: var(--serif); font-size: 60px; line-height: 1; color: #fff; }
@@ -119,6 +131,7 @@
 <div class="stage-bg"></div><div class="candles" id="candles"></div>
 <header class="top">
   <div class="brand">HRA · 마법 모자의 시험</div>
+  <div class="setbar" id="setbar" title="문제 세트 고르기 (PIN과 참가자는 그대로)"></div>
   <span class="chip"><span class="net-dot" id="dot"></span><span id="netTxt">연결 중</span></span>
   <span class="chip">PIN <b id="pinTop">----</b></span>
   <span class="chip">입학 <b id="cntTop">0</b>명</span>
@@ -137,19 +150,19 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="sample.js?v=6"></script>
-<script src="qz-common.js?v=8"></script>
+<script src="qz-common.js?v=9"></script>
 <script>
-const { $, esc, icon, hatSVG, LINES, pick, beep, chime } = QZ;
+const { $, esc, icon, hatSVG, LINES, pick, beep, chime, qTime } = QZ;
 const SAVE = "qz-host-game";
-let quiz, G, net, sound = true, warn = "";
+let book, quiz, G, net, sound = true, warn = "";
 let lastImgSent = {};
-const SPEED_MS = 20000; // 빨리 맞힐수록 점수 조금 더 (화면에 시간은 안 보임, 20초 넘으면 최저 점수)
+const PTS = 100; // 정답 하나 = 100점 (2배 문제 200점). 빠르기는 점수와 상관없음
 
 // 촛불
 $("#candles").innerHTML = Array.from({ length: 14 }, (_, i) =>
   `<i style="left:${5 + i * 6.7 + Math.random() * 3}%;top:${4 + Math.random() * 16}%;animation-delay:${-Math.random() * 6}s"></i>`).join("");
 
-const newGame = () => ({ pin: String(1000 + Math.floor(Math.random() * 9000)), phase: "lobby", qi: -1, players: {}, ans: {}, ban: [], startAt: 0, introEnd: 0, scored: false });
+const newGame = () => ({ pin: String(1000 + Math.floor(Math.random() * 9000)), phase: "lobby", set: 0, round: 1, qi: -1, players: {}, ans: {}, ban: [], startAt: 0, introEnd: 0, scored: false });
 const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(G)); } catch (e) {} };
 const Q = () => quiz.questions[G.qi];
 const isLast = () => G.qi >= quiz.questions.length - 1;
@@ -163,15 +176,15 @@ function onMsg(m) {
   if (m.t === "join") {
     const name = String(m.name || "").trim().slice(0, 14) || "이름 없는 마법사";
     if (!p) {
-      G.players[m.pid] = { name, score: 0, streak: 0, rank: 0, prevRank: 0, last: null, joined: Date.now() };
+      G.players[m.pid] = { name, score: 0, rank: 0, prevRank: 0, last: null, joined: Date.now() };
       if (sound) beep(880, .08, "triangle", .08);
     } else p.name = name;
     save(); render(true); broadcast();
   } else if (m.t === "ans") {
-    if (!p || G.phase !== "question" || m.qi !== G.qi || G.ans[m.pid]) return;
+    if (!p || G.phase !== "question" || m.qi !== G.qi || (m.rd != null && m.rd !== G.round) || G.ans[m.pid]) return;
     const ms = Date.now() - G.startAt;
-    if (!(m.c >= 0 && m.c < Q().choices.length)) return;
-    G.ans[m.pid] = { c: m.c, ms: Math.min(ms, SPEED_MS) };
+    if (ms > qTime(Q()) * 1000 + 800 || !(m.c >= 0 && m.c < Q().choices.length)) return;
+    G.ans[m.pid] = { c: m.c };
     save(); updateCount();
     if (Object.keys(G.ans).length >= ids().length) setTimeout(() => G.phase === "question" && reveal(), 700);
     else throttleBroadcast();
@@ -186,19 +199,18 @@ function sendImg(qi) {
   const q = quiz.questions[qi];
   if (!q || !q.thumb || Date.now() - (lastImgSent[qi] || 0) < 1500) return;
   lastImgSent[qi] = Date.now();
-  net.send({ t: "img", qi, d: q.thumb });
+  net.send({ t: "img", rd: G.round, qi, d: q.thumb });
 }
 
 function stateMsg() {
   const q = Q();
-  const m = { t: "s", pin: G.pin, ph: G.phase, qi: G.qi, n: quiz.questions.length, ids: ids(), ban: G.ban, title: quiz.title };
-  if (q && ["intro", "question", "reveal"].includes(G.phase)) m.q = { text: q.text, ch: q.choices, time: q.time, pts: q.points ?? 1, img: !!q.thumb };
-  if (G.phase === "intro") m.left = Math.max(0, G.introEnd - Date.now());
-  if (G.phase === "question") m.ans = Object.keys(G.ans);
+  const m = { t: "s", pin: G.pin, rd: G.round, set: G.set, ph: G.phase, qi: G.qi, n: quiz.questions.length, ids: ids(), ban: G.ban, title: quiz.title };
+  if (q && ["question", "reveal"].includes(G.phase)) m.q = { text: q.text, ch: q.choices, time: qTime(q), pts: q.points ?? 1, img: !!q.thumb };
+  if (G.phase === "question") { m.left = Math.max(0, G.startAt + qTime(q) * 1000 - Date.now()); m.ans = Object.keys(G.ans); }
   if (G.phase === "reveal") m.rv = { c: q.answer, cnt: counts() };
   if (G.qi >= 0 && G.scored || G.phase === "board" || G.phase === "end") {
     m.sc = {};
-    for (const [id, p] of Object.entries(G.players)) m.sc[id] = [p.score, p.rank, p.last ? (p.last.ok ? 1 : p.last.ans ? 0 : -1) : -2, p.last ? p.last.gain : 0, p.streak];
+    for (const [id, p] of Object.entries(G.players)) m.sc[id] = [p.score, p.rank, p.last ? (p.last.ok ? 1 : p.last.ans ? 0 : -1) : -2, p.last ? p.last.gain : 0, 0];
   }
   if (G.phase === "board" || G.phase === "end") { m.top = sorted().slice(0, 5).map((p) => [p.name, p.score]); m.last = isLast(); }
   return m;
@@ -223,16 +235,12 @@ function beginAnswering() {
 }
 function reveal() {
   if (G.phase !== "question") return;
-  const q = Q(), T = SPEED_MS, mult = q.points ?? 1;
+  const q = Q(), mult = q.points ?? 1;
   const before = sorted(); before.forEach((p, i) => (p.prevRank = p.rank || i + 1));
   for (const [id, p] of Object.entries(G.players)) {
     const a = G.ans[id];
     const ok = !!a && (mult === 0 || a.c === q.answer);
-    let gain = 0;
-    if (mult > 0) {
-      if (ok) { p.streak++; gain = Math.round(1000 * mult * (1 - 0.5 * a.ms / T)) + Math.min(p.streak - 1, 5) * 100; }
-      else p.streak = 0;
-    }
+    const gain = mult > 0 && ok ? PTS * mult : 0; // 맞히면 점수, 틀리면 0 (빠르기 무관)
     p.score += gain;
     p.last = { ok, ans: !!a, gain, c: a ? a.c : -1 };
   }
@@ -251,6 +259,22 @@ function main() {
   else if (G.phase === "board") { if (isLast()) { G.phase = "end"; save(); render(); broadcast(); confetti(); } else startQuestion(G.qi + 1); }
   else if (G.phase === "end") resetGame();
 }
+// 세트 바꾸기: PIN·참가자는 그대로, 점수만 0부터 (세트마다 따로 순위)
+async function switchSet(n) {
+  if (n === G.set && G.phase === "lobby") return;
+  const busy = G.phase !== "lobby" && G.phase !== "end";
+  if (!confirm(busy ? `세트 ${G.set + 1} 진행 중이에요. 멈추고 세트 ${n + 1}(으)로 바꿀까요?\n(PIN과 참가자는 그대로, 점수는 0부터)` : `세트 ${n + 1}(으)로 바꿀까요?\n(PIN과 참가자는 그대로, 점수는 0부터 다시)`)) return;
+  book = await QZ.loadBook(); // 문제 편집에서 고친 내용 반영
+  G.set = n; quiz = book.sets[n];
+  G.round = (G.round || 1) + 1; G.phase = "lobby"; G.qi = -1; G.ans = {}; G.scored = false; lastImgSent = {};
+  for (const p of Object.values(G.players)) Object.assign(p, { score: 0, rank: 0, prevRank: 0, last: null });
+  save(); render(); broadcast();
+}
+function renderSetbar() {
+  $("#setbar").innerHTML = Array.from({ length: QZ.SETS }, (_, i) =>
+    `<button type="button" data-set="${i}" class="${i === G.set ? "on" : ""}" title="${esc(book.sets[i].title)} · ${book.sets[i].questions.length}문제">세트 ${i + 1}</button>`).join("");
+}
+$("#setbar").onclick = (e) => { const b = e.target.closest("[data-set]"); if (b) switchSet(+b.dataset.set); };
 function resetGame() {
   if (!confirm("새 게임을 시작할까요? 지금 점수와 참가자 명단이 지워지고 PIN이 바뀌어요.")) return;
   location.reload(localStorage.removeItem(SAVE));
@@ -271,14 +295,15 @@ function choicesHTML(q, rv) {
 
 function render(soft) {
   const v = $("#view");
+  renderSetbar();
   $("#pinTop").textContent = G.pin;
   $("#cntTop").textContent = ids().length;
   $("#qnTop").textContent = G.qi < 0 ? "대기실" : G.phase === "end" ? "최종 결과" : `문제 ${G.qi + 1} / ${quiz.questions.length}`;
   $("#editLink").classList.toggle("hidden", G.phase !== "lobby");
   const main = $("#btnMain");
-  const label = { lobby: "시험 시작", intro: "보기 공개", question: "정답 공개", reveal: "순위 보기", board: isLast() ? "최종 결과" : "다음 문제", end: "새 게임" }[G.phase];
+  const label = { lobby: "시험 시작", intro: "보기 공개", question: "바로 정답 공개", reveal: "순위 보기", board: isLast() ? "최종 결과" : "다음 문제", end: "새 게임" }[G.phase];
   main.innerHTML = `${label}<span class="kbd">Space</span>`;
-  $("#hint").textContent = (G.phase === "lobby" && warn) || { lobby: "휴대폰·노트북으로 QR 또는 주소에 접속해 PIN을 넣으면 입학합니다. 이름을 누르면 내보낼 수 있어요.", intro: "모자가 문제를 읽는 중…", question: "모두 답하면 정답이 자동으로 공개돼요. 언제든 Space로 바로 공개할 수 있어요.", reveal: "", board: "", end: "" }[G.phase];
+  $("#hint").textContent = (G.phase === "lobby" && warn) || { lobby: "QR 또는 주소로 접속해 PIN을 넣으면 입학해요. 위에서 세트를 바꿔도 PIN은 그대로예요. 이름을 누르면 내보낼 수 있어요.", intro: "모자가 문제를 읽는 중…", question: "모두 답하거나 시간이 끝나면 정답이 자동으로 공개됩니다.", reveal: "", board: "", end: "" }[G.phase];
 
   if (G.phase === "lobby") {
     if (soft && $("#roster")) { $("#roster").innerHTML = rosterHTML(); return; }
@@ -286,7 +311,7 @@ function render(soft) {
     v.innerHTML = `<div class="lobby">
       <div><div class="bubble">어서 오너라, 마법사들이여!<br>QR을 찍고 입학하거라. 내가 문제를 내마.</div>
         <div class="hat-wrap">${hatSVG()}</div></div>
-      <div><h1 class="title-deco">${esc(quiz.title || "마법 모자의 시험")}</h1><p class="sub">HRA 20 · WIZARDS' NIGHT</p>
+      <div><h1 class="title-deco">${esc(quiz.title || `세트 ${G.set + 1}`)}</h1><p class="sub">세트 ${G.set + 1} · ${quiz.questions.length}문제</p>
         <div class="join-card"><div id="qr"></div><div><div class="muted" style="color:#6b5434;font-weight:700">입학 PIN</div><div class="pin">${G.pin}</div>
           <div class="url">${esc(url.replace(/^https?:\/\//, ""))}</div></div></div>
         <div class="roster" id="roster">${rosterHTML()}</div></div></div>`;
@@ -306,7 +331,8 @@ function render(soft) {
     v.innerHTML = `<div class="qv ${rv ? "reveal" : ""}">
       <div class="qtext">${esc(q.text)}</div>
       <div class="mid">
-        <div class="stat">${(q.points ?? 1) === 2 ? '<span class="x2tag">점수 2배</span>' : ""}</div>
+        <div class="side">${rv ? "" : `<div class="timer" id="timer"><svg viewBox="0 0 120 120"><circle class="bgc" cx="60" cy="60" r="52"/><circle class="fg" id="tfg" cx="60" cy="60" r="52" stroke-dasharray="326.7"/></svg><div class="num" id="tnum">${qTime(q)}</div></div>`}
+          ${(q.points ?? 1) === 2 ? '<span class="x2tag">점수 2배</span>' : ""}</div>
         <div class="media">${rv && !q.img ? hatBox(line) : media}</div>
         <div class="stat"><b id="ansCnt">${Object.keys(G.ans).length}</b><span class="muted">/ ${ids().length} 답변</span></div>
       </div>
@@ -350,10 +376,20 @@ function confetti() {
   }
 }
 
-// 예전 저장본이 "문제 읽기" 단계에 멈춰 있으면 바로 문제로
+// 타이머 (화면 갱신)
+let lastSec = -1;
 function tick() {
   requestAnimationFrame(tick);
-  if (G && G.phase === "intro") beginAnswering();
+  if (!G) return;
+  if (G.phase === "intro") return beginAnswering(); // 예전 저장본
+  if (G.phase !== "question") return;
+  const T = qTime(Q()) * 1000, left = G.startAt + T - Date.now();
+  const sec = Math.max(0, Math.ceil(left / 1000));
+  const fg = $("#tfg"); if (fg) fg.style.strokeDashoffset = 326.7 * (1 - Math.max(0, left) / T);
+  const n = $("#tnum"); if (n) n.textContent = sec;
+  $("#timer")?.classList.toggle("low", sec <= 5);
+  if (sec !== lastSec) { lastSec = sec; if (sound && sec <= 5 && sec > 0) beep(sec === 1 ? 990 : 760, .09, "square", .05); }
+  if (left <= -600) reveal();
 }
 
 // ---------- 버튼 ----------
@@ -374,9 +410,12 @@ $("#view").addEventListener("click", (e) => {
 // ---------- 시작 ----------
 (async () => {
   await QZ.gate();
-  quiz = await QZ.loadQuiz();
+  book = await QZ.loadBook();
   try { G = JSON.parse(localStorage.getItem(SAVE)); } catch (e) {}
-  if (!G || !G.pin || (G.qi >= quiz.questions.length)) G = newGame();
+  if (!G || !G.pin) G = newGame();
+  G.set = Math.min(Math.max(+G.set || 0, 0), QZ.SETS - 1); G.round = G.round || 1;
+  quiz = book.sets[G.set];
+  if (G.qi >= quiz.questions.length) Object.assign(G, { phase: "lobby", qi: -1, ans: {}, scored: false });
   net = QZ.net(G.pin, "host", onMsg, (st) => {
     $("#dot").classList.toggle("ok", st === "ok");
     $("#netTxt").textContent = st === "ok" ? (net && net.local ? "연습 모드" : "연결됨") : st === "lost" ? "연결 끊김·재시도" : "연결 중";
