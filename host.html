@@ -25,7 +25,7 @@
   /* --- 대기실 --- */
   .lobby { display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; height: 100%; align-items: center; }
   .hat-wrap { position: relative; }
-  .lobby .hat-wrap .hat { max-width: 380px; display: block; margin: 70px auto 0; }
+  .lobby .hat-wrap .hat { max-width: 460px; display: block; margin: 70px auto 0; }
   .lobby .bubble { font-size: clamp(18px, 1.8vw, 26px); max-width: 560px; margin: 0 auto; }
   .lobby .bubble::after { left: 50%; bottom: -10px; margin-left: -11px; }
   .lobby h1 { font-size: clamp(34px, 4vw, 64px); text-align: center; line-height: 1.15; }
@@ -56,10 +56,10 @@
   .qv { display: grid; grid-template-rows: auto 1fr auto; gap: 16px; height: 100%; padding-bottom: 10px; }
   .qtext { background: var(--parch); color: var(--parch-ink); border-radius: 14px; text-align: center; font-weight: 700; font-size: clamp(22px, 2.4vw, 40px);
     padding: 14px 24px; box-shadow: 0 10px 30px rgba(0,0,0,.4); white-space: pre-line; line-height: 1.35; }
-  .mid { display: grid; grid-template-columns: 180px 1fr 180px; align-items: center; gap: 20px; min-height: 0; }
+  .mid { display: grid; grid-template-columns: 170px 1fr 170px; align-items: center; gap: 20px; min-height: 0; }
   .media { height: 100%; min-height: 0; display: flex; align-items: center; justify-content: center; }
   .media img:not(.hat) { max-height: 100%; max-width: 100%; border-radius: 12px; border: 6px solid var(--parch); box-shadow: 0 16px 50px rgba(0,0,0,.6); object-fit: contain; }
-  .media > .hat-wrap { height: 100%; width: min(300px, 100%); display: flex; align-items: center; }
+  .media > .hat-wrap { height: 100%; width: min(460px, 100%); display: flex; align-items: center; justify-content: center; }
   .media > .hat-wrap .hat { max-height: 100%; }
   .setbar { display: flex; gap: 6px; }
   .setbar button { border: 1px solid rgba(228,204,150,.4); border-radius: 999px; padding: 6px 14px; font-weight: 700; color: var(--gold); background: rgba(0,0,0,.35); white-space: nowrap; }
@@ -91,8 +91,18 @@
   .reveal .ch.right { transform: scale(1.02); box-shadow: 0 0 0 4px var(--gold), 0 0 40px rgba(228,204,150,.6); }
   .ch .ok { font-size: 1.2em; }
   .say { display: flex; align-items: center; gap: 14px; }
-  .say .hat { width: 140px; flex: none; }
-  .say .bubble { font-size: 20px; }
+  .say .hat { width: 220px; flex: none; }
+  .say .bubble { font-size: 26px; }
+  /* 사진 있는 문제: 사진을 최대한 크게 (보기 버튼은 살짝 낮게), 모자는 옆 칸에 */
+  .hasimg { gap: 10px; }
+  .hasimg .qtext { padding: 10px 20px; }
+  .hasimg .mid { grid-template-columns: 190px 1fr 150px; gap: 14px; }
+  .hasimg .media img:not(.hat) { border-width: 4px; }
+  .hasimg .choices { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; } /* 보기 한 줄 → 사진 칸이 더 높아짐 */
+  .hasimg .ch { min-height: 66px; padding: 8px 20px; font-size: clamp(18px, 1.7vw, 28px); }
+  .hasimg .ch .cicon { width: 34px; height: 34px; }
+  .stat .hat { width: 150px; margin: 0 auto 8px; }
+  .stat .bubble { font-size: 18px; padding: 8px 12px; margin-bottom: 8px; }
   .say .bubble::after { left: -9px; top: 50%; margin-top: -11px; }
 
   /* --- 순위 --- */
@@ -322,28 +332,27 @@ function render(soft) {
     talk(2600);
   } else if (G.phase === "intro") {
     const q = Q();
-    const media = q.img ? `<img src="${q.img}" alt="">` : `<div class="hat-wrap" style="max-width:260px">${hatSVG("think")}</div>`;
-    v.innerHTML = `<div class="qv readq">
+    const media = q.img ? `<img src="${q.img}" alt="">` : `<div class="hat-wrap">${hatSVG("think")}</div>`;
+    v.innerHTML = `<div class="qv readq ${q.img ? "hasimg" : ""}">
       <div class="qtext">${esc(q.text)}</div>
       <div class="mid">
         <div class="side">${timerHTML(QZ.READ_S)}${(q.points ?? 1) === 2 ? '<span class="x2tag">점수 2배</span>' : ""}</div>
         <div class="media">${media}</div>
-        <div class="soon">곧 보기가<br>나와요</div>
+        <div class="stat">${q.img ? hatSVG("think") : ""}<div class="soon">곧 보기가<br>나와요</div></div>
       </div><div></div></div>`;
     talk(2000);
   } else if (G.phase === "question" || G.phase === "reveal") {
     const q = Q(), rv = G.phase === "reveal";
-    const media = q.img ? `<img src="${q.img}" alt="">` : `<div class="hat-wrap" style="max-width:260px">${hatSVG()}</div>`;
+    const media = q.img ? `<img src="${q.img}" alt="">` : `<div class="hat-wrap">${hatSVG()}</div>`;
     const line = rv ? `정답은… “${q.choices[q.answer]}”! 맞히셨나요?` : "";
-    v.innerHTML = `<div class="qv ${rv ? "reveal" : ""}">
+    v.innerHTML = `<div class="qv ${rv ? "reveal" : ""} ${q.img ? "hasimg" : ""}">
       <div class="qtext">${esc(q.text)}</div>
       <div class="mid">
         <div class="side">${rv ? "" : timerHTML(qTime(q))}
           ${(q.points ?? 1) === 2 ? '<span class="x2tag">점수 2배</span>' : ""}</div>
         <div class="media">${rv && !q.img ? hatBox(line, "happy") : media}</div>
-        <div class="stat"><b id="ansCnt">${Object.keys(G.ans).length}</b><span class="muted">/ ${ids().length} 답변</span></div>
+        <div class="stat">${q.img ? (rv ? `<div class="bubble">맞히셨나요?</div>${hatSVG("happy")}` : hatSVG()) : ""}<b id="ansCnt">${Object.keys(G.ans).length}</b><span class="muted">/ ${ids().length} 답변</span></div>
       </div>
-      ${rv && q.img ? `<div style="display:flex;justify-content:center">${hatBox(line, "happy")}</div>` : ""}
       ${choicesHTML(q, rv)}</div>`;
     if (rv) { talk(2200); requestAnimationFrame(() => setTimeout(() => v.querySelectorAll(".bar").forEach((b) => (b.style.width = b.dataset.w + "%")), 60)); }
   } else if (G.phase === "board") {
