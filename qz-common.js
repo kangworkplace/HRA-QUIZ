@@ -115,7 +115,9 @@ window.QZ = (() => {
   }
   const loadBook = async () => toBook(await kvGet("quiz").catch(() => null));
   const saveBook = (b) => kvSet("quiz", b);
-  const qTime = (q) => (q && q.time) || 20;
+  // 시간: 문제만 보여주기 10초 → 보기 고르기 15초 (모든 문제 같음)
+  const READ_S = 10, ANS_S = 15;
+  const qTime = () => ANS_S;
 
   // 사진 줄이기: 큰 화면용(1280px)과 참가자 전송용 작은 사진(480px)
   async function shrink(file, max, quality) {
@@ -208,5 +210,5 @@ window.QZ = (() => {
     board: ["순위를 보자꾸나…", "누가 앞서 나가고 있을까?", "아직 승부는 끝나지 않았다!"],
   };
 
-  return { gate, CFG, LOCAL, CHOICES, icon, hatSVG, net, SETS, toBook, loadBook, saveBook, qTime, makeImages, kvGet, kvSet, $, esc, rid, pick, beep, chime, x2Splash, LINES, params };
+  return { gate, CFG, LOCAL, CHOICES, icon, hatSVG, net, SETS, toBook, loadBook, saveBook, READ_S, ANS_S, qTime, makeImages, kvGet, kvSet, $, esc, rid, pick, beep, chime, x2Splash, LINES, params };
 })();

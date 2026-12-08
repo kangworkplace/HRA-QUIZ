@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@500;700&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="qz.css?v=9">
+<link rel="stylesheet" href="qz.css?v=10">
 <style>
   /* ===================== 공통 ===================== */
   body { min-height: 100dvh; display: flex; flex-direction: column; }
@@ -127,7 +127,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="sample.js?v=6"></script>
-<script src="qz-common.js?v=9"></script>
+<script src="qz-common.js?v=10"></script>
 <script>
 const { $, esc, icon, hatSVG, LINES, pick, rid } = QZ;
 document.getElementById("candles").innerHTML = Array.from({ length: 8 }, (_, i) =>
@@ -211,7 +211,8 @@ function render(err) {
       break;
     case "intro":
       key("intro" + S.qi, () => `<div class="center intro-m talking"><div class="pill">문제 ${S.qi + 1}${q.pts === 2 ? " · 점수 두 배!" : ""}</div>
-        <div class="bubble top">${esc(q.text)}</div><div class="hat-sm">${hatSVG()}</div><p class="muted">곧 보기가 나타나요…</p></div>`);
+        <div class="bubble top">${esc(q.text)}</div>${qImg(S.qi)}<div class="tbar" id="tbar" style="width:100%;max-width:420px"><i></i></div><p class="muted">곧 보기가 나타나요…</p></div>`);
+      if (q.pts === 2 && x2Shown !== S.qi) { x2Shown = S.qi; QZ.x2Splash(); }
       break;
     case "question":
       if (answered) key("sent" + S.qi, sentScreen, () => { const a = $("#ack"); if (a && S.ans.includes(me.pid)) a.textContent = "✔ 전달 완료! 정답 공개를 기다려 주세요."; });
@@ -231,7 +232,7 @@ function render(err) {
 }
 // 같은 화면이면 다시 그리지 않음 (버튼 누르는 중 깜빡임 방지)
 function key(k, html, update) {
-  if (shown !== k) { shown = k; $("#screen").innerHTML = html(); if (k.startsWith("q")) tTotal = S.q.time * 1000; }
+  if (shown !== k) { shown = k; $("#screen").innerHTML = html(); if (k.startsWith("q")) tTotal = QZ.ANS_S * 1000; else if (k.startsWith("intro")) tTotal = QZ.READ_S * 1000; }
   else if (update) update();
 }
 

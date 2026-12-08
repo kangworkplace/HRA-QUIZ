@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@500;700&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="qz.css?v=9">
+<link rel="stylesheet" href="qz.css?v=10">
 <style>
   body { display: grid; grid-template-rows: auto 1fr auto; height: 100vh; overflow: hidden; }
   .top { display: flex; align-items: center; gap: 18px; padding: 12px 28px; background: linear-gradient(rgba(7,13,22,.9), rgba(7,13,22,.4)); }
@@ -73,6 +73,8 @@
   .timer .fg { stroke: var(--gold); stroke-linecap: round; transition: stroke .3s; }
   .timer.low .fg { stroke: #e0533e; }
   .timer .num { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--serif); font-size: 54px; font-weight: 700; }
+  .readq .qtext { font-size: clamp(30px, 3.6vw, 60px); padding: 28px 36px; }
+  .readq .soon { font-size: 24px; color: var(--gold); text-align: center; }
   .x2tag { display: inline-block; padding: 10px 18px; border-radius: 14px; background: var(--g); color: #fff; font-size: 28px; font-weight: 700; box-shadow: 0 0 24px rgba(163,38,42,.7); }
   .stat { text-align: center; }
   .stat b { display: block; font-family: var(--serif); font-size: 60px; line-height: 1; color: #fff; }
@@ -150,7 +152,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="sample.js?v=6"></script>
-<script src="qz-common.js?v=9"></script>
+<script src="qz-common.js?v=10"></script>
 <script>
 const { $, esc, icon, hatSVG, LINES, pick, beep, chime, qTime } = QZ;
 const SAVE = "qz-host-game";
@@ -205,10 +207,11 @@ function sendImg(qi) {
 function stateMsg() {
   const q = Q();
   const m = { t: "s", pin: G.pin, rd: G.round, set: G.set, ph: G.phase, qi: G.qi, n: quiz.questions.length, ids: ids(), ban: G.ban, title: quiz.title };
-  if (q && ["question", "reveal"].includes(G.phase)) m.q = { text: q.text, ch: q.choices, time: qTime(q), pts: q.points ?? 1, img: !!q.thumb };
+  if (G.phase === "intro") m.left = Math.max(0, G.introEnd - Date.now());
+  if (q && ["intro", "question", "reveal"].includes(G.phase)) m.q = { text: q.text, ch: q.choices, time: qTime(q), pts: q.points ?? 1, img: !!q.thumb };
   if (G.phase === "question") { m.left = Math.max(0, G.startAt + qTime(q) * 1000 - Date.now()); m.ans = Object.keys(G.ans); }
   if (G.phase === "reveal") m.rv = { c: q.answer, cnt: counts() };
-  if (G.qi >= 0 && G.scored || G.phase === "board" || G.phase === "end") {
+  { // 점수는 항상 보냄 (세트 넘어가도 휴대폰에 총점 표시)
     m.sc = {};
     for (const [id, p] of Object.entries(G.players)) m.sc[id] = [p.score, p.rank, p.last ? (p.last.ok ? 1 : p.last.ans ? 0 : -1) : -2, p.last ? p.last.gain : 0, 0];
   }
@@ -225,7 +228,7 @@ function counts() { const c = Q().choices.map(() => 0); for (const a of Object.v
 function sorted() { return Object.values(G.players).sort((a, b) => b.score - a.score || a.joined - b.joined); }
 
 function startQuestion(i) {
-  G.qi = i; G.ans = {}; G.phase = "question"; G.scored = false; G.startAt = Date.now();
+  G.qi = i; G.ans = {}; G.phase = "intro"; G.scored = false; G.introEnd = Date.now() + QZ.READ_S * 1000;
   save(); render(); broadcast(); sendImg(i);
   if ((Q().points ?? 1) === 2) { QZ.x2Splash(); if (sound) chime(true); }
 }
@@ -259,15 +262,15 @@ function main() {
   else if (G.phase === "board") { if (isLast()) { G.phase = "end"; save(); render(); broadcast(); confetti(); } else startQuestion(G.qi + 1); }
   else if (G.phase === "end") resetGame();
 }
-// 세트 바꾸기: PIN·참가자는 그대로, 점수만 0부터 (세트마다 따로 순위)
+// 세트 바꾸기: PIN·참가자·점수 모두 그대로 (세트 1~5 총합산 순위)
 async function switchSet(n) {
   if (n === G.set && G.phase === "lobby") return;
   const busy = G.phase !== "lobby" && G.phase !== "end";
-  if (!confirm(busy ? `세트 ${G.set + 1} 진행 중이에요. 멈추고 세트 ${n + 1}(으)로 바꿀까요?\n(PIN과 참가자는 그대로, 점수는 0부터)` : `세트 ${n + 1}(으)로 바꿀까요?\n(PIN과 참가자는 그대로, 점수는 0부터 다시)`)) return;
+  if (!confirm(busy ? `세트 ${G.set + 1} 진행 중이에요. 멈추고 세트 ${n + 1}(으)로 바꿀까요?\n(PIN·참가자·점수는 그대로 이어져요)` : `세트 ${n + 1}(으)로 바꿀까요?\n(PIN·참가자·점수는 그대로 이어져요)`)) return;
   book = await QZ.loadBook(); // 문제 편집에서 고친 내용 반영
   G.set = n; quiz = book.sets[n];
   G.round = (G.round || 1) + 1; G.phase = "lobby"; G.qi = -1; G.ans = {}; G.scored = false; lastImgSent = {};
-  for (const p of Object.values(G.players)) Object.assign(p, { score: 0, rank: 0, prevRank: 0, last: null });
+  for (const p of Object.values(G.players)) p.last = null; // 점수는 누적
   save(); render(); broadcast();
 }
 function renderSetbar() {
@@ -301,9 +304,9 @@ function render(soft) {
   $("#qnTop").textContent = G.qi < 0 ? "대기실" : G.phase === "end" ? "최종 결과" : `문제 ${G.qi + 1} / ${quiz.questions.length}`;
   $("#editLink").classList.toggle("hidden", G.phase !== "lobby");
   const main = $("#btnMain");
-  const label = { lobby: "시험 시작", intro: "보기 공개", question: "바로 정답 공개", reveal: "순위 보기", board: isLast() ? "최종 결과" : "다음 문제", end: "새 게임" }[G.phase];
+  const label = { lobby: "시험 시작", intro: "보기 바로 공개", question: "바로 정답 공개", reveal: "순위 보기", board: isLast() ? "최종 결과" : "다음 문제", end: "새 게임" }[G.phase];
   main.innerHTML = `${label}<span class="kbd">Space</span>`;
-  $("#hint").textContent = (G.phase === "lobby" && warn) || { lobby: "QR 또는 주소로 접속해 PIN을 넣으면 입학해요. 위에서 세트를 바꿔도 PIN은 그대로예요. 이름을 누르면 내보낼 수 있어요.", intro: "모자가 문제를 읽는 중…", question: "모두 답하거나 시간이 끝나면 정답이 자동으로 공개됩니다.", reveal: "", board: "", end: "" }[G.phase];
+  $("#hint").textContent = (G.phase === "lobby" && warn) || { lobby: "QR 또는 주소로 접속해 PIN을 넣으면 입학해요. 위에서 세트를 바꿔도 PIN·점수는 그대로(총합산)예요. 이름을 누르면 내보낼 수 있어요.", intro: "문제를 읽는 시간 (10초) — 끝나면 보기가 나오고 15초 동안 고릅니다.", question: "모두 답하거나 시간이 끝나면 정답이 자동으로 공개됩니다.", reveal: "", board: "", end: "" }[G.phase];
 
   if (G.phase === "lobby") {
     if (soft && $("#roster")) { $("#roster").innerHTML = rosterHTML(); return; }
@@ -319,11 +322,15 @@ function render(soft) {
     talk(2600);
   } else if (G.phase === "intro") {
     const q = Q();
-    v.innerHTML = `<div class="intro"><div class="hat-wrap">${hatSVG()}</div>
-      <div><div class="qlabel">문제 ${G.qi + 1}</div><div class="bubble">${esc(q.hat || pick(LINES.intro))}<br><br>${esc(q.text)}</div>
-        ${(q.points ?? 1) === 2 ? '<span class="x2">점수 두 배!</span>' : (q.points === 0 ? '<span class="x2" style="background:#555">점수 없는 문제</span>' : "")}
-        <div class="readbar"><i id="readbar"></i></div></div></div>`;
-    talk(G.introEnd - Date.now());
+    const media = q.img ? `<img src="${q.img}" alt="">` : `<div class="hat-wrap" style="max-width:260px">${hatSVG()}</div>`;
+    v.innerHTML = `<div class="qv readq">
+      <div class="qtext">${esc(q.text)}</div>
+      <div class="mid">
+        <div class="side">${timerHTML(QZ.READ_S)}${(q.points ?? 1) === 2 ? '<span class="x2tag">점수 2배</span>' : ""}</div>
+        <div class="media">${media}</div>
+        <div class="soon">곧 보기가<br>나와요</div>
+      </div><div></div></div>`;
+    talk(2000);
   } else if (G.phase === "question" || G.phase === "reveal") {
     const q = Q(), rv = G.phase === "reveal";
     const media = q.img ? `<img src="${q.img}" alt="">` : `<div class="hat-wrap" style="max-width:260px">${hatSVG()}</div>`;
@@ -331,7 +338,7 @@ function render(soft) {
     v.innerHTML = `<div class="qv ${rv ? "reveal" : ""}">
       <div class="qtext">${esc(q.text)}</div>
       <div class="mid">
-        <div class="side">${rv ? "" : `<div class="timer" id="timer"><svg viewBox="0 0 120 120"><circle class="bgc" cx="60" cy="60" r="52"/><circle class="fg" id="tfg" cx="60" cy="60" r="52" stroke-dasharray="326.7"/></svg><div class="num" id="tnum">${qTime(q)}</div></div>`}
+        <div class="side">${rv ? "" : timerHTML(qTime(q))}
           ${(q.points ?? 1) === 2 ? '<span class="x2tag">점수 2배</span>' : ""}</div>
         <div class="media">${rv && !q.img ? hatBox(line) : media}</div>
         <div class="stat"><b id="ansCnt">${Object.keys(G.ans).length}</b><span class="muted">/ ${ids().length} 답변</span></div>
@@ -356,6 +363,7 @@ function render(soft) {
       <div><p class="muted">${s.slice(3, 10).map((p) => `${p.rank}. ${esc(p.name)} ${p.score.toLocaleString()}`).join(" · ")}</p></div></div>`;
   }
 }
+const timerHTML = (n) => `<div class="timer" id="timer"><svg viewBox="0 0 120 120"><circle class="bgc" cx="60" cy="60" r="52"/><circle class="fg" id="tfg" cx="60" cy="60" r="52" stroke-dasharray="326.7"/></svg><div class="num" id="tnum">${n}</div></div>`;
 function rosterHTML() {
   return ids().map((id) => { const p = G.players[id];
     return `<span class="tag" data-id="${id}">${esc(p.name)}</span>`; }).join("")
@@ -381,15 +389,16 @@ let lastSec = -1;
 function tick() {
   requestAnimationFrame(tick);
   if (!G) return;
-  if (G.phase === "intro") return beginAnswering(); // 예전 저장본
-  if (G.phase !== "question") return;
-  const T = qTime(Q()) * 1000, left = G.startAt + T - Date.now();
+  if (G.phase !== "intro" && G.phase !== "question") return;
+  const reading = G.phase === "intro";
+  const T = (reading ? QZ.READ_S : qTime(Q())) * 1000, left = (reading ? G.introEnd : G.startAt + T) - Date.now();
   const sec = Math.max(0, Math.ceil(left / 1000));
   const fg = $("#tfg"); if (fg) fg.style.strokeDashoffset = 326.7 * (1 - Math.max(0, left) / T);
   const n = $("#tnum"); if (n) n.textContent = sec;
   $("#timer")?.classList.toggle("low", sec <= 5);
-  if (sec !== lastSec) { lastSec = sec; if (sound && sec <= 5 && sec > 0) beep(sec === 1 ? 990 : 760, .09, "square", .05); }
-  if (left <= -600) reveal();
+  if (sec !== lastSec) { lastSec = sec; if (!reading && sound && sec <= 5 && sec > 0) beep(sec === 1 ? 990 : 760, .09, "square", .05); }
+  if (reading && left <= 0) beginAnswering();
+  else if (!reading && left <= -600) reveal();
 }
 
 // ---------- 버튼 ----------

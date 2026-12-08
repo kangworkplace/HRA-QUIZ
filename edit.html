@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@500;700&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="qz.css?v=9">
+<link rel="stylesheet" href="qz.css?v=10">
 <style>
   body { min-height: 100vh; }
   .top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 24px; background: rgba(7,13,22,.85); border-bottom: 1px solid rgba(228,204,150,.25); position: sticky; top: 0; z-index: 5; }
@@ -33,7 +33,7 @@
   .form label { display: grid; gap: 6px; font-weight: 700; font-size: 14px; }
   .form textarea, .form input[type=text], .form select { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid #b8954f; background: #fffaf0; color: #2b1d0c; font-size: 17px; }
   .form textarea { min-height: 84px; resize: vertical; }
-  .row3 { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 14px; }
+  .row3 { display: grid; grid-template-columns: 1fr 2fr; gap: 14px; }
   .drop { border: 2px dashed #b8954f; border-radius: 14px; padding: 16px; display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; background: rgba(255,255,255,.35); }
   .drop.over { background: rgba(228,204,150,.6); }
   .drop img { max-height: 160px; max-width: 260px; border-radius: 8px; display: block; }
@@ -77,13 +77,13 @@
     <div class="sets" id="sets"></div>
     <div class="list" id="list"></div>
     <div class="btnline" style="margin-top:12px"><button class="btn gold" id="add">+ 새 문제</button></div>
-    <p class="tip">문제는 <b>이 노트북 브라우저</b>에 자동 저장돼요. 행사 당일 다른 노트북으로 진행한다면 <b>파일로 내보내기</b> → 그 노트북에서 <b>파일 불러오기</b> 하세요.<br>사진은 자동으로 줄여서 저장돼요 (큰 화면용 + 휴대폰 전송용).</p>
+    <p class="tip">⏱ 모든 문제: 문제만 <b>10초</b> 보여준 뒤 → 보기 고르기 <b>15초</b>.<br>문제는 <b>이 노트북 브라우저</b>에 자동 저장돼요. 행사 당일 다른 노트북으로 진행한다면 <b>파일로 내보내기</b> → 그 노트북에서 <b>파일 불러오기</b> 하세요.<br>사진은 자동으로 줄여서 저장돼요 (큰 화면용 + 휴대폰 전송용).</p>
   </aside>
   <section class="form" id="form"></section>
 </div>
 
 <script src="sample.js?v=6"></script>
-<script src="qz-common.js?v=9"></script>
+<script src="qz-common.js?v=10"></script>
 <script>
 const { $, esc, icon } = QZ;
 let book, quiz, curSet = +(localStorage.getItem("qz-edit-set") || 0) || 0, cur = 0, saveT;
@@ -128,7 +128,6 @@ function renderForm() {
         ${q.choices.length > 2 ? `<button class="del" data-rm="${i}" title="이 보기 빼기">✕</button>` : "<span></span>"}</div>`).join("")}</div>
       ${q.choices.length < 4 ? '<button class="btn ghost" id="addCh" style="margin-top:10px">+ 보기 추가</button>' : ""}</div>
     <div class="row3">
-      <label>제한 시간<select id="fTime">${[5, 10, 15, 20, 30, 45, 60, 90].map((t) => `<option value="${t}" ${QZ.qTime(q) === t ? "selected" : ""}>${t}초</option>`).join("")}</select></label>
       <label>점수<select id="fPts"><option value="1" ${q.points === 1 ? "selected" : ""}>기본</option><option value="2" ${q.points === 2 ? "selected" : ""}>두 배</option><option value="0" ${q.points === 0 ? "selected" : ""}>점수 없음 (설문)</option></select></label>
       <label>마법 모자 한마디 <span class="small">(비우면 무작위)</span><input type="text" id="fHat" value="${esc(q.hat || "")}" placeholder="예: 어릴 적 얼굴이 보이는군…"></label>
     </div>`;
@@ -136,7 +135,6 @@ function renderForm() {
   const f = $("#form");
   $("#fText").oninput = (e) => { q.text = e.target.value; save(); updateItem(); };
   $("#fHat").oninput = (e) => { q.hat = e.target.value; save(); };
-  $("#fTime").onchange = (e) => { q.time = +e.target.value; save(); };
   $("#fPts").onchange = (e) => { q.points = +e.target.value; save(); };
   f.querySelectorAll("[data-ch]").forEach((el) => (el.oninput = () => { q.choices[+el.dataset.ch] = el.value; save(); }));
   f.querySelectorAll("input[name=ans]").forEach((el) => (el.onchange = () => { q.answer = +el.value; save(); }));
