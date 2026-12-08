@@ -93,6 +93,10 @@
   .say { display: flex; align-items: center; gap: 14px; }
   .say .hat { width: 220px; flex: none; }
   .say .bubble { font-size: 26px; }
+  .media > .say { height: 100%; max-width: 900px; }
+  .media > .say .hat-wrap { height: 100%; display: flex; align-items: center; }
+  .media > .say .hat { width: auto; height: 100%; max-height: 100%; max-width: 340px; }
+  .media > .say .bubble { font-size: clamp(22px, 2.2vw, 34px); }
   /* 사진 있는 문제: 사진을 최대한 크게 (보기 버튼은 살짝 낮게), 모자는 옆 칸에 */
   .hasimg { gap: 10px; }
   .hasimg .qtext { padding: 10px 20px; }
@@ -102,7 +106,8 @@
   .hasimg .ch { min-height: 66px; padding: 8px 20px; font-size: clamp(18px, 1.7vw, 28px); }
   .hasimg .ch .cicon { width: 34px; height: 34px; }
   .stat .hat { width: 150px; margin: 0 auto 8px; }
-  .stat .bubble { font-size: 18px; padding: 8px 12px; margin-bottom: 8px; }
+  .stat .bubble { font-size: 19px; line-height: 1.35; padding: 10px 12px; margin-bottom: 12px; }
+  .stat .bubble::after { left: 50%; bottom: -9px; margin-left: -11px; }
   .say .bubble::after { left: -9px; top: 50%; margin-top: -11px; }
 
   /* --- 순위 --- */
@@ -295,6 +300,7 @@ function resetGame() {
 }
 
 // ---------- 화면 ----------
+const hatLine = (q) => String(q.hat || "").trim() || LINES.intro[Math.max(0, G.qi) % LINES.intro.length];
 const hatBox = (line, mood = "") => `<div class="say"><div class="hat-wrap">${hatSVG(mood)}</div><div class="bubble">${esc(line)}</div></div>`;
 function talk(ms = 2200) {
   const el = $("#view"); el.classList.add("talking");
@@ -333,18 +339,18 @@ function render(soft) {
     talk(2600);
   } else if (G.phase === "intro") {
     const q = Q();
-    const media = q.img ? `<img src="${q.img}" alt="">` : `<div class="hat-wrap">${hatSVG("think")}</div>`;
+    const media = q.img ? `<img src="${q.img}" alt="">` : hatBox(hatLine(q), "think");
     v.innerHTML = `<div class="qv readq ${q.img ? "hasimg" : ""}">
       <div class="qtext">${esc(q.text)}</div>
       <div class="mid">
         <div class="side">${timerHTML(QZ.READ_S)}${(q.points ?? 1) === 2 ? '<span class="x2tag">점수 2배</span>' : ""}</div>
         <div class="media">${media}</div>
-        <div class="stat">${q.img ? hatSVG("think") : ""}<div class="soon">곧 보기가<br>나와요</div></div>
+        <div class="stat">${q.img ? `<div class="bubble">${esc(hatLine(q))}</div>${hatSVG("think")}` : ""}<div class="soon">곧 보기가<br>나와요</div></div>
       </div><div></div></div>`;
     talk(2000);
   } else if (G.phase === "question" || G.phase === "reveal") {
     const q = Q(), rv = G.phase === "reveal";
-    const media = q.img ? `<img src="${q.img}" alt="">` : `<div class="hat-wrap">${hatSVG()}</div>`;
+    const media = q.img ? `<img src="${q.img}" alt="">` : hatBox(hatLine(q));
     const line = rv ? `정답은… “${q.choices[q.answer]}”! 맞히셨나요?` : "";
     v.innerHTML = `<div class="qv ${rv ? "reveal" : ""} ${q.img ? "hasimg" : ""}">
       <div class="qtext">${esc(q.text)}</div>
@@ -352,7 +358,7 @@ function render(soft) {
         <div class="side">${rv ? "" : timerHTML(qTime(q))}
           ${(q.points ?? 1) === 2 ? '<span class="x2tag">점수 2배</span>' : ""}</div>
         <div class="media">${rv && !q.img ? hatBox(line, "happy") : media}</div>
-        <div class="stat">${q.img ? (rv ? `<div class="bubble">맞히셨나요?</div>${hatSVG("happy")}` : hatSVG()) : ""}<b id="ansCnt">${Object.keys(G.ans).length}</b><span class="muted">/ ${ids().length} 답변</span></div>
+        <div class="stat">${q.img ? (rv ? `<div class="bubble">맞히셨나요?</div>${hatSVG("happy")}` : `<div class="bubble">${esc(hatLine(q))}</div>${hatSVG()}`) : ""}<b id="ansCnt">${Object.keys(G.ans).length}</b><span class="muted">/ ${ids().length} 답변</span></div>
       </div>
       ${choicesHTML(q, rv)}</div>`;
     if (rv) { talk(2200); requestAnimationFrame(() => setTimeout(() => v.querySelectorAll(".bar").forEach((b) => (b.style.width = b.dataset.w + "%")), 60)); }
