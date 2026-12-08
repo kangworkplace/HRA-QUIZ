@@ -24,38 +24,44 @@ window.QZ = (() => {
   ];
   const icon = (i) => `<svg class="cicon" viewBox="0 0 100 100" aria-hidden="true">${CHOICES[i].svg}</svg>`;
 
-  // ---------- 마법 모자 (직접 그린 SVG) ----------
-  function hatSVG() {
+  // ---------- 마법 모자 (직접 그린 깜찍한 SVG) ----------
+  // mood: "" 기본 · "happy" 웃음+하트 · "think" 물음표 · "sleep" 쿨쿨
+  function hatSVG(mood = "") {
+    const ink = "#3a2416";
+    const eyes = mood === "happy"
+      ? `<path d="M83 118q7-10 14 0M125 118q7-10 14 0" fill="none" stroke="${ink}" stroke-width="4.5" stroke-linecap="round"/>`
+      : mood === "sleep"
+      ? `<path d="M83 114q7 7 14 0M125 114q7 7 14 0" fill="none" stroke="${ink}" stroke-width="4.5" stroke-linecap="round"/>`
+      : `<g class="eye"><ellipse cx="90" cy="115" rx="7" ry="8" fill="#22140b"/><circle cx="92.5" cy="111.5" r="2.4" fill="#fff"/></g>
+         <g class="eye"><ellipse cx="132" cy="115" rx="7" ry="8" fill="#22140b"/><circle cx="134.5" cy="111.5" r="2.4" fill="#fff"/></g>`;
+    const extra = mood === "happy"
+      ? `<path class="hat-fx" d="M38 92c-6-8-18-3-14 6 2 5 10 10 14 13 4-3 12-8 14-13 4-9-8-14-14-6z" fill="#e8848c"/>`
+      : mood === "think"
+      ? `<text class="hat-fx" x="190" y="78" font-size="40" font-weight="700" fill="#e4cc96" font-family="Georgia,serif">?</text>`
+      : mood === "sleep"
+      ? `<text class="hat-fx" x="176" y="96" font-size="22" font-weight="700" fill="#e4cc96" font-family="Georgia,serif">z<tspan dx="2" dy="-12" font-size="26">z</tspan><tspan dx="2" dy="-12" font-size="30">z</tspan></text>`
+      : `<path class="hat-fx" d="M30 70l12 14M22 92l16 4" stroke="#e8c45a" stroke-width="5" stroke-linecap="round"/>`;
     return `<svg class="hat" viewBox="0 0 220 200" aria-label="마법 모자">
-  <defs>
-    <linearGradient id="hatg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#9a7046"/><stop offset=".55" stop-color="#6e4b2a"/><stop offset="1" stop-color="#3f2814"/>
-    </linearGradient>
-    <linearGradient id="brimg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#6b4826"/><stop offset="1" stop-color="#2e1d0d"/>
-    </linearGradient>
-  </defs>
+  <ellipse cx="112" cy="186" rx="92" ry="8" fill="rgba(0,0,0,.28)"/>
   <g class="hat-body">
-    <ellipse cx="110" cy="178" rx="100" ry="17" fill="url(#brimg)"/>
-    <path d="M30 176c10-30 22-58 38-84 14-22 26-44 40-62 10-13 26-22 46-22 16 0 28 8 36 20-12-6-26-6-36 2-12 10-12 30-6 52 8 28 22 56 40 92-30 10-120 12-158 2z" fill="url(#hatg)"/>
-    <path d="M150 34c-10 8-12 24-8 42" fill="none" stroke="#2c1a0b" stroke-width="3" stroke-linecap="round" opacity=".55"/>
-    <path d="M78 74c10 6 24 6 36-2M60 118c20 8 44 8 64 0" fill="none" stroke="#2c1a0b" stroke-width="3" stroke-linecap="round" opacity=".45"/>
-    <path d="M96 40c4 10 4 20 0 30" fill="none" stroke="#c9a36f" stroke-width="2" stroke-linecap="round" opacity=".35"/>
-    <path d="M44 150c4-6 8-14 10-22M170 156c-4-8-6-16-6-24" fill="none" stroke="#2c1a0b" stroke-width="3" stroke-linecap="round" opacity=".4"/>
-    <path d="M38 168c40 8 100 8 140 0" fill="none" stroke="#2c1a0b" stroke-width="5" opacity=".55"/>
-    <rect x="128" y="138" width="22" height="16" rx="3" fill="#8b6a40" stroke="#3a2512" stroke-width="2" transform="rotate(-8 139 146)" opacity=".85"/>
-    <path d="M130 140l18 12M148 139l-16 14" stroke="#3a2512" stroke-width="1.5" opacity=".6"/>
+    <path d="M20 172C4 170 4 150 22 144c8-3 16-3 22-4C46 108 64 78 92 56c20-16 40-28 58-34 12-10 26-14 36-6 9 7 8 20 1 24-8-6-19-5-25 3-6 9-4 24 0 38 8 24 18 46 22 60 10 1 20 2 26 6 14 9 8 26-8 28-40 6-150 6-194-3z"
+      fill="#a06c4a" stroke="${ink}" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M24 170c36-6 140-8 182-2-4 9-44 14-96 14-42 0-72-4-86-12z" fill="#7d4f33" opacity=".55"/>
+    <path d="M36 164c34-9 124-10 158 0" fill="none" stroke="${ink}" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M104 58c-12 12-22 26-28 42" fill="none" stroke="#d2a27a" stroke-width="7" stroke-linecap="round" opacity=".65"/>
+    <path d="M116 78c14-8 30-8 40 0M146 36c8-5 18-5 22 0" fill="none" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>
+    <path d="M160 26c4-4 12-6 16-2" fill="none" stroke="#d2a27a" stroke-width="4" stroke-linecap="round" opacity=".6"/>
   </g>
   <g class="hat-eyes">
-    <path class="brow" d="M66 96c10-10 26-12 36-4" fill="none" stroke="#24150a" stroke-width="5" stroke-linecap="round"/>
-    <path class="brow" d="M118 92c10-8 26-6 34 4" fill="none" stroke="#24150a" stroke-width="5" stroke-linecap="round"/>
-    <path class="eye" d="M70 108c8-7 20-7 28 0-8 4-20 4-28 0z" fill="#1a0e05"/>
-    <path class="eye" d="M120 106c8-7 20-7 28 0-8 4-20 4-28 0z" fill="#1a0e05"/>
+    ${eyes}
+    <ellipse cx="74" cy="131" rx="11" ry="6.5" fill="#f08c84" opacity=".75"/>
+    <ellipse cx="148" cy="131" rx="11" ry="6.5" fill="#f08c84" opacity=".75"/>
   </g>
   <g class="hat-mouth">
-    <path d="M78 140c18 -6 46 -6 64 2" fill="none" stroke="#24150a" stroke-width="4" stroke-linecap="round"/>
-    <path class="mouth-open" d="M80 141c18 -5 44 -5 60 2c-6 14-20 20-30 20s-24-8-30-22z" fill="#140a03"/>
+    <path d="M103 126q4 6 8 0q4 6 8 0" fill="none" stroke="${ink}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="mouth-open" d="M105 128q6 13 12 0z" fill="#d0554e" stroke="${ink}" stroke-width="2.4" stroke-linejoin="round"/>
   </g>
+  ${extra}
 </svg>`;
   }
 
@@ -152,7 +158,7 @@ window.QZ = (() => {
       box.innerHTML = `<form class="gate-card" autocomplete="off">
         <div class="gate-hat">${hatSVG()}</div>
         <h2 class="title-deco">운영단 전용</h2>
-        <p>마법 모자가 암호를 묻습니다…</p>
+        <p>암호를 알려주세요~</p>
         <input type="password" placeholder="운영단 비밀번호" required autofocus>
         <p class="gate-err"></p>
         <button class="btn gold">들어가기</button>
@@ -166,7 +172,7 @@ window.QZ = (() => {
           try { localStorage.setItem(STAFF_KEY, Date.now()); } catch (er) {}
           box.remove(); done();
         } else {
-          f.querySelector(".gate-err").textContent = "암호가 틀렸다! 다시 말해 보거라.";
+          f.querySelector(".gate-err").textContent = "앗, 암호가 틀렸어요! 다시 알려주세요~";
           inp.value = ""; inp.focus();
           f.animate([{ transform: "translateX(-8px)" }, { transform: "translateX(8px)" }, { transform: "none" }], { duration: 250 });
         }
@@ -204,10 +210,10 @@ window.QZ = (() => {
 
   // 마법 모자 대사
   const LINES = {
-    intro: ["흠… 어려운 문제로군…", "머릿속을 들여다보니… 이건 알겠지?", "자, 집중하거라!", "이 문제로 너희의 지혜를 시험하겠다!", "음… 아주 흥미로운 문제야…"],
-    right: ["훌륭하다! 래번클로도 감탄하겠군!", "역시! 내 눈은 틀리지 않았어.", "이 정도는 식은 버터맥주지!"],
-    wrong: ["저런… 다음엔 맞힐 수 있을 거야.", "흠, 머릿속이 좀 복잡했나 보군.", "괜찮다, 용기가 더 중요하니까!"],
-    board: ["순위를 보자꾸나…", "누가 앞서 나가고 있을까?", "아직 승부는 끝나지 않았다!"],
+    intro: ["음… 조금 어려운 문제예요!", "이건 알 것 같죠?", "자, 집중해 주세요!", "제가 고른 문제예요!", "흥미로운 문제를 가져왔어요~"],
+    right: ["정답이에요! 대단해요!", "역시! 그럴 줄 알았어요~", "완벽해요! 짝짝짝!"],
+    wrong: ["아쉬워요~ 다음엔 맞힐 수 있을 거예요!", "괜찮아요, 다음 문제가 있어요!", "앗, 아깝다! 힘내요~"],
+    board: ["순위를 볼게요!", "누가 앞서 나가고 있을까요?", "아직 승부는 끝나지 않았어요!"],
   };
 
   return { gate, CFG, LOCAL, CHOICES, icon, hatSVG, net, SETS, toBook, loadBook, saveBook, READ_S, ANS_S, qTime, makeImages, kvGet, kvSet, $, esc, rid, pick, beep, chime, x2Splash, LINES, params };

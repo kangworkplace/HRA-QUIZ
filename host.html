@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@500;700&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="qz.css?v=10">
+<link rel="stylesheet" href="qz.css?v=11">
 <style>
   body { display: grid; grid-template-rows: auto 1fr auto; height: 100vh; overflow: hidden; }
   .top { display: flex; align-items: center; gap: 18px; padding: 12px 28px; background: linear-gradient(rgba(7,13,22,.9), rgba(7,13,22,.4)); }
@@ -152,7 +152,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="sample.js?v=6"></script>
-<script src="qz-common.js?v=10"></script>
+<script src="qz-common.js?v=11"></script>
 <script>
 const { $, esc, icon, hatSVG, LINES, pick, beep, chime, qTime } = QZ;
 const SAVE = "qz-host-game";
@@ -284,7 +284,7 @@ function resetGame() {
 }
 
 // ---------- 화면 ----------
-const hatBox = (line, cls = "") => `<div class="say ${cls}"><div class="hat-wrap">${hatSVG()}</div><div class="bubble">${esc(line)}</div></div>`;
+const hatBox = (line, mood = "") => `<div class="say"><div class="hat-wrap">${hatSVG(mood)}</div><div class="bubble">${esc(line)}</div></div>`;
 function talk(ms = 2200) {
   const el = $("#view"); el.classList.add("talking");
   clearTimeout(talk.t); talk.t = setTimeout(() => el.classList.remove("talking"), ms);
@@ -312,7 +312,7 @@ function render(soft) {
     if (soft && $("#roster")) { $("#roster").innerHTML = rosterHTML(); return; }
     const url = joinUrl();
     v.innerHTML = `<div class="lobby">
-      <div><div class="bubble">어서 오너라, 마법사들이여!<br>QR을 찍고 입학하거라. 내가 문제를 내마.</div>
+      <div><div class="bubble">어서 오세요, 마법사님들!<br>QR을 찍고 입학해 주세요. 제가 문제를 낼게요!</div>
         <div class="hat-wrap">${hatSVG()}</div></div>
       <div><h1 class="title-deco">${esc(quiz.title || `세트 ${G.set + 1}`)}</h1><p class="sub">세트 ${G.set + 1} · ${quiz.questions.length}문제</p>
         <div class="join-card"><div id="qr"></div><div><div class="muted" style="color:#6b5434;font-weight:700">입학 PIN</div><div class="pin">${G.pin}</div>
@@ -322,7 +322,7 @@ function render(soft) {
     talk(2600);
   } else if (G.phase === "intro") {
     const q = Q();
-    const media = q.img ? `<img src="${q.img}" alt="">` : `<div class="hat-wrap" style="max-width:260px">${hatSVG()}</div>`;
+    const media = q.img ? `<img src="${q.img}" alt="">` : `<div class="hat-wrap" style="max-width:260px">${hatSVG("think")}</div>`;
     v.innerHTML = `<div class="qv readq">
       <div class="qtext">${esc(q.text)}</div>
       <div class="mid">
@@ -334,16 +334,16 @@ function render(soft) {
   } else if (G.phase === "question" || G.phase === "reveal") {
     const q = Q(), rv = G.phase === "reveal";
     const media = q.img ? `<img src="${q.img}" alt="">` : `<div class="hat-wrap" style="max-width:260px">${hatSVG()}</div>`;
-    const line = rv ? `정답은… “${q.choices[q.answer]}”!` : "";
+    const line = rv ? `정답은… “${q.choices[q.answer]}”! 맞히셨나요?` : "";
     v.innerHTML = `<div class="qv ${rv ? "reveal" : ""}">
       <div class="qtext">${esc(q.text)}</div>
       <div class="mid">
         <div class="side">${rv ? "" : timerHTML(qTime(q))}
           ${(q.points ?? 1) === 2 ? '<span class="x2tag">점수 2배</span>' : ""}</div>
-        <div class="media">${rv && !q.img ? hatBox(line) : media}</div>
+        <div class="media">${rv && !q.img ? hatBox(line, "happy") : media}</div>
         <div class="stat"><b id="ansCnt">${Object.keys(G.ans).length}</b><span class="muted">/ ${ids().length} 답변</span></div>
       </div>
-      ${rv && q.img ? `<div style="display:flex;justify-content:center">${hatBox(line)}</div>` : ""}
+      ${rv && q.img ? `<div style="display:flex;justify-content:center">${hatBox(line, "happy")}</div>` : ""}
       ${choicesHTML(q, rv)}</div>`;
     if (rv) { talk(2200); requestAnimationFrame(() => setTimeout(() => v.querySelectorAll(".bar").forEach((b) => (b.style.width = b.dataset.w + "%")), 60)); }
   } else if (G.phase === "board") {
