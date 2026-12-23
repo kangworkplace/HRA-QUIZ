@@ -75,7 +75,7 @@ window.QZ = (() => {
   }
   // 문제 묶음: 세트 0~5 (세트 0 + 교수님별 1~5). { v: 2, sets: [{ title, questions }, ...6개] }
   // 세트 번호 = 칸 순서(0부터). 문제 편집에서 세트 순서를 바꿀 수 있어요.
-  const SETS = 6;
+  const SETS = 7;
   const emptySet = (i) => ({ title: `세트 ${i}`, questions: [] });
   function toBook(d) {
     let sets;
